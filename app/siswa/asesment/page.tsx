@@ -327,8 +327,10 @@ export default function AsesmenSiswaPage() {
                   {selected.soal.map((soal, index) => {
                     const jawaban = selected.hasil?.jawaban[index] || "";
                     const opsiIndex = Number(jawaban);
+                    const isPgSoal =
+                      selected.jenis === "pg" && soal.opsi.length > 0;
                     const jawabanTerkirim =
-                      selected.jenis === "pg" &&
+                      isPgSoal &&
                       Number.isInteger(opsiIndex) &&
                       opsiIndex >= 0
                         ? soal.opsi[opsiIndex] || "Jawaban tidak tersedia"
@@ -360,7 +362,7 @@ export default function AsesmenSiswaPage() {
                       <label htmlFor={`asesmen-jawaban-${index}`}>
                         Soal {index + 1}: {soal.pertanyaan}
                       </label>
-                      {selected.jenis === "pg" ? (
+                      {selected.jenis === "pg" && soal.opsi.length > 0 ? (
                         <div
                           className="siswa-asesmen-options"
                           role="radiogroup"

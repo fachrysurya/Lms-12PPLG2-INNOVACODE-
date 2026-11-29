@@ -27,7 +27,9 @@ export type IconName =
   | "close"
   | "dots-vertical"
   | "dots-horizontal"
-  | "menu";
+  | "menu"
+  | "sun"
+  | "moon";
 
 const paths: Record<IconName, React.ReactNode> = {
   user: (
@@ -208,6 +210,26 @@ const paths: Record<IconName, React.ReactNode> = {
       <path d="M4 6h16" />
       <path d="M4 12h16" />
       <path d="M4 18h16" />
+    </>
+  ),
+
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2.2" />
+      <path d="M12 19.3v2.2" />
+      <path d="m4.9 4.9 1.6 1.6" />
+      <path d="m17.5 17.5 1.6 1.6" />
+      <path d="M2.5 12h2.2" />
+      <path d="M19.3 12h2.2" />
+      <path d="m4.9 19.1 1.6-1.6" />
+      <path d="m17.5 6.5 1.6-1.6" />
+    </>
+  ),
+
+  moon: (
+    <>
+      <path d="M20.2 14.5A8.2 8.2 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7z" />
     </>
   ),
 };

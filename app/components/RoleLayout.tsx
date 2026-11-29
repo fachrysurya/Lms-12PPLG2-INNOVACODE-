@@ -3,7 +3,9 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { logoutAction } from "../actions/auth";
 import Icon from "./Icon";
+import ThemeToggle from "./ThemeToggle";
 
 export type MenuItem = {
   href: string;
@@ -26,7 +28,6 @@ export type RoleLayoutProps = {
 };
 
 export default function RoleLayout({
-  role,
   rolePrefix,
   roleBadge,
   headerLabel,
@@ -35,19 +36,19 @@ export default function RoleLayout({
   menuItems,
   children,
 }: RoleLayoutProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [openPathname, setOpenPathname] = useState<string | null>(null);
   const pathname = usePathname();
+  const isOpen = openPathname === pathname;
 
-  // Close sidebar automatically on navigation
-  useEffect(() => {
-    setIsOpen(false);
-  }, [pathname]);
+  const closeSidebar = () => setOpenPathname(null);
+  const toggleSidebar = () =>
+    setOpenPathname((prev) => (prev === pathname ? null : pathname));
 
   // Handle ESC key and lock body scroll on mobile when sidebar is open
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setIsOpen(false);
+        setOpenPathname(null);
       }
     };
 
@@ -81,7 +82,7 @@ export default function RoleLayout({
       {/* MOBILE BACKDROP OVERLAY */}
       <div
         className={`sidebar-backdrop ${isOpen ? "active" : ""}`}
-        onClick={() => setIsOpen(false)}
+        onClick={closeSidebar}
         aria-hidden="true"
       />
 
@@ -98,7 +99,7 @@ export default function RoleLayout({
           <button
             type="button"
             className="sidebar-close-btn"
-            onClick={() => setIsOpen(false)}
+            onClick={closeSidebar}
             aria-label="Tutup menu navigasi"
             title="Tutup Menu"
           >
@@ -116,7 +117,7 @@ export default function RoleLayout({
                 key={item.href}
                 href={item.href}
                 className={active ? "active" : ""}
-                onClick={() => setIsOpen(false)}
+                onClick={closeSidebar}
               >
                 {item.label}
               </Link>
@@ -125,9 +126,11 @@ export default function RoleLayout({
         </nav>
 
         <div className={`${rolePrefix}-sidebar-bottom`}>
-          <Link href="/login" onClick={() => setIsOpen(false)}>
-            Logout
-          </Link>
+          <form action={logoutAction}>
+            <button type="submit" onClick={closeSidebar}>
+              Logout
+            </button>
+          </form>
         </div>
       </aside>
 
@@ -140,7 +143,7 @@ export default function RoleLayout({
             <button
               type="button"
               className="sidebar-toggle-btn"
-              onClick={() => setIsOpen((prev) => !prev)}
+              onClick={toggleSidebar}
               aria-label="Buka menu navigasi"
               aria-expanded={isOpen}
               title="Menu Navigasi (Titik Tiga)"
@@ -154,14 +157,18 @@ export default function RoleLayout({
             </div>
           </div>
 
-          <div className={`${rolePrefix}-user`}>
-            <div className={`${rolePrefix}-user-avatar`}>
-              {user.nama ? user.nama.charAt(0).toUpperCase() : "U"}
-            </div>
+          <div className="role-header-right">
+            <ThemeToggle compactOnMobile />
 
-            <div className="role-user-text">
-              <strong>{user.nama}</strong>
-              <span>{user.roleLabel}</span>
+            <div className={`${rolePrefix}-user`}>
+              <div className={`${rolePrefix}-user-avatar`}>
+                {user.nama ? user.nama.charAt(0).toUpperCase() : "U"}
+              </div>
+
+              <div className="role-user-text">
+                <strong>{user.nama}</strong>
+                <span>{user.roleLabel}</span>
+              </div>
             </div>
           </div>
         </header>

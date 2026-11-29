@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { loginAction } from "../actions/auth";
+import ThemeToggle from "../components/ThemeToggle";
 
 function LoginForm() {
   const searchParams = useSearchParams();
@@ -48,6 +49,9 @@ function LoginForm() {
 
         {/* BAGIAN KANAN */}
         <div className="login-box">
+          <div className="login-box-topbar">
+            <ThemeToggle />
+          </div>
 
           <div className="login-header">
             <h2>Selamat Datang</h2>

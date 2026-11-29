@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { logoutAction } from "../../actions/auth";
 
 export default function KepalaSekolahSidebar() {
   const pathname = usePathname();
@@ -64,7 +65,9 @@ export default function KepalaSekolahSidebar() {
       </nav>
 
       <div className="kepsek-sidebar-bottom">
-        <Link href="/login">Logout</Link>
+        <form action={logoutAction}>
+          <button type="submit">Logout</button>
+        </form>
       </div>
     </aside>
   );

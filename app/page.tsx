@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ThemeToggle from "./components/ThemeToggle";
 
 export default function Home() {
   return (
@@ -14,6 +15,8 @@ export default function Home() {
           <a href="#tentang">Tentang</a>
           <a href="#fitur">Fitur</a>
           <a href="#kontak">Kontak</a>
+
+          <ThemeToggle />
 
           <Link href="/login" className="login-button">
             Login

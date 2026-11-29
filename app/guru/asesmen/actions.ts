@@ -30,23 +30,41 @@ function parseSoal(raw: string): ISoalAsesmen[] {
 
     return data
       .map((item) => {
-        const opsi = Array.isArray(item?.opsi)
-          ? item.opsi
-              .map((o: unknown) => String(o || "").trim())
-              .filter(Boolean)
+        const rawOpsi: { text: string; idx: number }[] = Array.isArray(
+          item?.opsi
+        )
+          ? item.opsi.map((o: unknown, idx: number) => ({
+              text: String(o || "").trim(),
+              idx,
+            }))
           : [];
+        const filteredOpsi = rawOpsi.filter((o) => Boolean(o.text));
+        const rawJawaban = Number(item?.jawabanBenar);
+        const jawabanBenar = Number.isInteger(rawJawaban)
+          ? filteredOpsi.findIndex((o) => o.idx === rawJawaban)
+          : -1;
 
-        const jawabanBenar = Number(item?.jawabanBenar);
+        const rawBobot = Number(item?.bobot);
+        const bobot =
+          Number.isFinite(rawBobot) && rawBobot > 0 ? rawBobot : 1;
+        const opsi = filteredOpsi.map((o) => o.text);
+        const tipe: JenisAsesmen =
+          item?.tipe === "pg" || item?.tipe === "esai"
+            ? item.tipe
+            : opsi.length >= 2
+              ? "pg"
+              : "esai";
 
         return {
           pertanyaan: String(item?.pertanyaan || "").trim(),
-          opsi,
-          jawabanBenar: Number.isInteger(jawabanBenar)
-            ? jawabanBenar
-            : -1,
+          tipe,
+          opsi: tipe === "pg" ? opsi : [],
+          jawabanBenar: tipe === "pg" ? jawabanBenar : -1,
           kunciJawaban: String(
             item?.kunciJawaban || ""
           ).trim(),
+          bobot,
+          pembahasan: String(item?.pembahasan || "").trim(),
         };
       })
       .filter((item) => item.pertanyaan);
@@ -90,7 +108,11 @@ export async function createAsesmen(formData: FormData) {
 
     if (jenis === "pg") {
       const pgKurangOpsi = soal.some(
-        (s) => s.opsi.length < 2 || s.jawabanBenar < 0
+        (s) =>
+          (s.tipe ?? "pg") === "pg" &&
+          (s.opsi.length < 2 ||
+            s.jawabanBenar < 0 ||
+            s.jawabanBenar >= s.opsi.length)
       );
 
       if (pgKurangOpsi) {
@@ -102,6 +124,11 @@ export async function createAsesmen(formData: FormData) {
       }
     }
 
+    const totalBobot = soal.reduce(
+      (sum, item) => sum + (item.bobot && item.bobot > 0 ? item.bobot : 1),
+      0
+    );
+
     await Asesmen.create({
       judul,
       deskripsi,
@@ -109,17 +136,18 @@ export async function createAsesmen(formData: FormData) {
       kelas,
       jenis,
       durasi: Number.isFinite(durasi) ? durasi : 60,
-      poin: Number.isFinite(poin) ? poin : 100,
+      poin: Number.isFinite(poin) && poin > 0 ? poin : totalBobot || 100,
       soal,
       guru: session?.nama || "",
       aktif: true,
     });
 
     revalidatePath("/guru/asesmen");
+    revalidatePath("/siswa/asesment");
 
     return {
       success: true,
-      message: "Asesmen berhasil ditambahkan.",
+      message: `Asesmen berhasil ditambahkan (${soal.length} soal).`,
     };
   } catch (error) {
     console.error("CREATE ASESMEN ERROR:", error);
@@ -173,7 +201,11 @@ export async function updateAsesmen(formData: FormData) {
 
     if (jenis === "pg") {
       const pgKurangOpsi = soal.some(
-        (s) => s.opsi.length < 2 || s.jawabanBenar < 0
+        (s) =>
+          (s.tipe ?? "pg") === "pg" &&
+          (s.opsi.length < 2 ||
+            s.jawabanBenar < 0 ||
+            s.jawabanBenar >= s.opsi.length)
       );
 
       if (pgKurangOpsi) {
@@ -185,6 +217,11 @@ export async function updateAsesmen(formData: FormData) {
       }
     }
 
+    const totalBobot = soal.reduce(
+      (sum, item) => sum + (item.bobot && item.bobot > 0 ? item.bobot : 1),
+      0
+    );
+
     const updated = await Asesmen.findByIdAndUpdate(
       id,
       {
@@ -194,7 +231,7 @@ export async function updateAsesmen(formData: FormData) {
         kelas,
         jenis,
         durasi: Number.isFinite(durasi) ? durasi : 60,
-        poin: Number.isFinite(poin) ? poin : 100,
+        poin: Number.isFinite(poin) && poin > 0 ? poin : totalBobot || 100,
         soal,
       },
       { new: true }
@@ -246,6 +283,7 @@ export async function deleteAsesmen(formData: FormData) {
     }
 
     revalidatePath("/guru/asesmen");
+    revalidatePath("/siswa/asesment");
 
     return {
       success: true,
@@ -257,6 +295,72 @@ export async function deleteAsesmen(formData: FormData) {
     return {
       success: false,
       message: "Gagal menghapus asesmen.",
+    };
+  }
+}
+
+export async function appendSoalAsesmen(formData: FormData) {
+  try {
+    await connectDB();
+
+    const id = bersihkan(formData.get("id"));
+    const soal = parseSoal(bersihkan(formData.get("soal")));
+
+    if (!id) {
+      return {
+        success: false,
+        message: "Pilih ujian tujuan terlebih dahulu.",
+      };
+    }
+
+    if (soal.length === 0) {
+      return {
+        success: false,
+        message: "Minimal harus ada satu soal yang dipilih untuk disimpan.",
+      };
+    }
+
+    const existing = await Asesmen.findById(id);
+
+    if (!existing) {
+      return {
+        success: false,
+        message: "Asesmen tujuan tidak ditemukan.",
+      };
+    }
+
+    const invalidPg = soal.some(
+      (s) =>
+        (s.tipe ?? "pg") === "pg" &&
+        (s.opsi.length < 2 ||
+          s.jawabanBenar < 0 ||
+          s.jawabanBenar >= s.opsi.length)
+    );
+
+    if (invalidPg) {
+      return {
+        success: false,
+        message:
+          "Setiap soal pilihan ganda wajib punya minimal 2 opsi dan satu jawaban benar.",
+      };
+    }
+
+    existing.soal.push(...soal);
+    await existing.save();
+
+    revalidatePath("/guru/asesmen");
+    revalidatePath("/siswa/asesment");
+
+    return {
+      success: true,
+      message: `${soal.length} soal berhasil ditambahkan ke ujian "${existing.judul}".`,
+    };
+  } catch (error) {
+    console.error("APPEND SOAL ASESMEN ERROR:", error);
+
+    return {
+      success: false,
+      message: "Gagal menambahkan soal ke ujian.",
     };
   }
 }

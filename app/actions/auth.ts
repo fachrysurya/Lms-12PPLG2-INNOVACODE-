@@ -114,3 +114,9 @@ export async function loginAction(
 
   redirect(redirectPath);
 }
+
+export async function logoutAction() {
+  const cookieStore = await cookies();
+  cookieStore.delete("edu_class_session");
+  redirect("/login");
+}

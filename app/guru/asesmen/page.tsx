@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import Icon from "../../components/Icon";
+import ImportSoalPanel from "./ImportSoalPanel";
 
 import {
   createAsesmen,
@@ -14,9 +15,12 @@ type JenisAsesmen = "esai" | "pg";
 
 type SoalAsesmen = {
   pertanyaan: string;
+  tipe?: JenisAsesmen;
   opsi: string[];
   jawabanBenar: number;
   kunciJawaban: string;
+  bobot?: number;
+  pembahasan?: string;
 };
 
 type Asesmen = {
@@ -37,9 +41,12 @@ type Asesmen = {
 function soalKosong(jenis: JenisAsesmen): SoalAsesmen {
   return {
     pertanyaan: "",
+    tipe: jenis,
     opsi: jenis === "pg" ? ["", "", "", ""] : [],
     jawabanBenar: jenis === "pg" ? 0 : -1,
     kunciJawaban: "",
+    bobot: 1,
+    pembahasan: "",
   };
 }
 
@@ -49,6 +56,7 @@ export default function GuruAsesmenPage() {
   const [message, setMessage] = useState("");
 
   const [showForm, setShowForm] = useState(false);
+  const [showImport, setShowImport] = useState(false);
   const [editing, setEditing] = useState<Asesmen | null>(null);
 
   const [jenis, setJenis] = useState<JenisAsesmen>("esai");
@@ -118,17 +126,27 @@ export default function GuruAsesmenPage() {
     setEditing(null);
     setJenis("esai");
     setSoal([soalKosong("esai")]);
+    setShowImport(false);
     setShowForm(true);
+    setMessage("");
+  }
+
+  function bukaImport() {
+    setShowForm(false);
+    setEditing(null);
+    setShowImport(true);
     setMessage("");
   }
 
   function bukaEdit(item: Asesmen) {
     setEditing(item);
     setJenis(item.jenis);
+    setShowImport(false);
     setSoal(
       item.soal?.length
         ? item.soal.map((s) => ({
           pertanyaan: s.pertanyaan,
+          tipe: s.tipe || item.jenis,
           opsi:
             s.opsi?.length
               ? s.opsi
@@ -140,6 +158,8 @@ export default function GuruAsesmenPage() {
               ? s.jawabanBenar
               : -1,
           kunciJawaban: s.kunciJawaban || "",
+          bobot: typeof s.bobot === "number" && s.bobot > 0 ? s.bobot : 1,
+          pembahasan: s.pembahasan || "",
         }))
         : [soalKosong(item.jenis)]
     );
@@ -255,15 +275,36 @@ export default function GuruAsesmenPage() {
 
     const soalBersih = soal
       .filter((s) => s.pertanyaan.trim())
-      .map((s) => ({
-        pertanyaan: s.pertanyaan.trim(),
-        opsi:
-          jenis === "pg"
-            ? s.opsi.map((o) => o.trim()).filter(Boolean)
-            : [],
-        jawabanBenar: jenis === "pg" ? s.jawabanBenar : -1,
-        kunciJawaban: s.kunciJawaban.trim(),
-      }));
+      .map((s) => {
+        const tipeSoal = s.tipe || jenis;
+        if (tipeSoal !== "pg") {
+          return {
+            pertanyaan: s.pertanyaan.trim(),
+            tipe: "esai" as JenisAsesmen,
+            opsi: [],
+            jawabanBenar: -1,
+            kunciJawaban: s.kunciJawaban.trim(),
+            bobot: s.bobot && s.bobot > 0 ? s.bobot : 1,
+            pembahasan: (s.pembahasan || "").trim(),
+          };
+        }
+
+        const opsiEntries = s.opsi
+          .map((o, idx) => ({ text: o.trim(), idx }))
+          .filter((entry) => Boolean(entry.text));
+
+        return {
+          pertanyaan: s.pertanyaan.trim(),
+          tipe: "pg" as JenisAsesmen,
+          opsi: opsiEntries.map((entry) => entry.text),
+          jawabanBenar: opsiEntries.findIndex(
+            (entry) => entry.idx === s.jawabanBenar
+          ),
+          kunciJawaban: s.kunciJawaban.trim(),
+          bobot: s.bobot && s.bobot > 0 ? s.bobot : 1,
+          pembahasan: (s.pembahasan || "").trim(),
+        };
+      });
 
     formData.set("soal", JSON.stringify(soalBersih));
 
@@ -312,14 +353,25 @@ export default function GuruAsesmenPage() {
           <p>Buat dan kelola asesmen pilihan ganda & esai.</p>
         </div>
 
-        <button
-          type="button"
-          className="add-button"
-          onClick={bukaTambah}
-        >
-          <Icon name="plus" />
-          Tambah Asesmen
-        </button>
+        <div className="guru-header-actions">
+          <button
+            type="button"
+            className="view-button import-trigger-btn"
+            onClick={bukaImport}
+          >
+            <Icon name="upload" />
+            Import Soal dari File
+          </button>
+
+          <button
+            type="button"
+            className="add-button"
+            onClick={bukaTambah}
+          >
+            <Icon name="plus" />
+            Tambah Asesmen
+          </button>
+        </div>
       </div>
 
       <div className="management-stats">
@@ -377,6 +429,25 @@ export default function GuruAsesmenPage() {
 
       {message && (
         <div className="management-message">{message}</div>
+      )}
+
+      {showImport && (
+        <ImportSoalPanel
+          existingAsesmen={daftar.map((item) => ({
+            _id: item._id,
+            judul: item.judul,
+            mataPelajaran: item.mataPelajaran,
+            kelas: item.kelas,
+            jenis: item.jenis,
+          }))}
+          onClose={() => setShowImport(false)}
+          onSuccess={async (msg) => {
+            setShowImport(false);
+            setMessage(msg);
+            setLoading(true);
+            await muat();
+          }}
+        />
       )}
 
       {showForm && (
@@ -770,10 +841,15 @@ export default function GuruAsesmenPage() {
                   {detail.soal.map((s, i) => (
                     <div key={i} className="soal-preview-item">
                       <strong>
-                        {i + 1}. {s.pertanyaan}
+                        {i + 1}. {s.pertanyaan}{" "}
+                        {typeof s.bobot === "number" && s.bobot > 0 && (
+                          <span className="soal-bobot-tag">
+                            (Bobot: {s.bobot})
+                          </span>
+                        )}
                       </strong>
 
-                      {detail.jenis === "pg" &&
+                      {(s.tipe || detail.jenis) === "pg" &&
                         s.opsi?.length > 0 && (
                           <ul className="soal-preview-opsi">
                             {s.opsi.map((o, oi) => (
@@ -792,12 +868,18 @@ export default function GuruAsesmenPage() {
                           </ul>
                         )}
 
-                      {detail.jenis === "esai" &&
+                      {(s.tipe || detail.jenis) === "esai" &&
                         s.kunciJawaban && (
                           <small>
                             Kunci: {s.kunciJawaban}
                           </small>
                         )}
+
+                      {s.pembahasan && (
+                        <small className="soal-pembahasan-note">
+                          Pembahasan: {s.pembahasan}
+                        </small>
+                      )}
                     </div>
                   ))}
                 </div>

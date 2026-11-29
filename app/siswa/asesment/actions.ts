@@ -112,21 +112,26 @@ export async function kirimAsesmen(formData: FormData) {
       };
     }
 
-    // Hitung skor otomatis dari soal pilihan ganda.
+    // Hitung skor otomatis dari soal pilihan ganda berdasarkan bobot nilai.
     let totalPg = 0;
-    let benarPg = 0;
+    let totalBobotPg = 0;
+    let bobotBenarPg = 0;
 
     soal.forEach((item, index) => {
       if (item.opsi?.length > 0 && item.jawabanBenar >= 0) {
+        const bobot =
+          typeof item.bobot === "number" && item.bobot > 0 ? item.bobot : 1;
         totalPg += 1;
+        totalBobotPg += bobot;
 
         if (Number(jawaban[index]) === item.jawabanBenar) {
-          benarPg += 1;
+          bobotBenarPg += bobot;
         }
       }
     });
 
-    const skor = totalPg > 0 ? Math.round((benarPg / totalPg) * 100) : 0;
+    const skor =
+      totalBobotPg > 0 ? Math.round((bobotBenarPg / totalBobotPg) * 100) : 0;
 
     await HasilAsesmen.create({
       asesmenId,

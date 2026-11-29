@@ -1,0 +1,1401 @@
+/* =========================================================
+   THEME TOGGLE BUTTON & HEADER LAYOUT
+========================================================= */
+
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 13px;
+  border: 1px solid #dce5f1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #344054;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.theme-toggle-btn:hover {
+  border-color: #1261d6;
+  background: #eef5ff;
+  color: #1261d6;
+}
+
+.theme-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+
+.theme-toggle-icon .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.role-header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.login-box-topbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 768px) {
+  .theme-toggle-compact {
+    width: 38px;
+    padding: 0;
+  }
+
+  .theme-toggle-compact .theme-toggle-text {
+    display: none;
+  }
+
+  .role-header-right {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 520px) {
+  .nav-menu .theme-toggle-btn {
+    width: 38px;
+    padding: 0;
+  }
+
+  .nav-menu .theme-toggle-btn .theme-toggle-text {
+    display: none;
+  }
+}
+
+/* =========================================================
+   DARK MODE PALETTE & OVERRIDES
+========================================================= */
+
+html[data-theme="dark"] {
+  --dm-bg: #0b1120;
+  --dm-surface: #111827;
+  --dm-surface-2: #172033;
+  --dm-surface-3: #1e293b;
+  --dm-border: #263248;
+  --dm-border-strong: #334155;
+  --dm-text: #f1f5f9;
+  --dm-text-secondary: #cbd5e1;
+  --dm-text-muted: #94a3b8;
+  --dm-accent: #60a5fa;
+  --dm-accent-btn: #2563eb;
+  --dm-accent-btn-hover: #1d4ed8;
+  --dm-accent-soft: rgba(59, 130, 246, 0.16);
+  --dm-accent-soft-hover: rgba(59, 130, 246, 0.24);
+  --dm-success-bg: rgba(34, 197, 94, 0.16);
+  --dm-success-text: #4ade80;
+  --dm-warning-bg: rgba(245, 158, 11, 0.16);
+  --dm-warning-text: #fbbf24;
+  --dm-danger-bg: rgba(239, 68, 68, 0.16);
+  --dm-danger-text: #f87171;
+  --dm-purple-bg: rgba(168, 85, 247, 0.18);
+  --dm-purple-text: #c084fc;
+  --dm-teal-bg: rgba(20, 184, 166, 0.18);
+  --dm-teal-text: #2dd4bf;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body {
+  background: var(--dm-bg);
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] .theme-toggle-btn {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-border-strong);
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] .theme-toggle-btn:hover {
+  background: var(--dm-accent-soft);
+  border-color: var(--dm-accent);
+  color: var(--dm-accent);
+}
+
+/* LANDING PAGE */
+html[data-theme="dark"] .landing {
+  background: var(--dm-bg);
+}
+
+html[data-theme="dark"] .navbar {
+  background: rgba(17, 24, 39, 0.92);
+  border-bottom-color: var(--dm-border);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(8px);
+}
+
+html[data-theme="dark"] .logo,
+html[data-theme="dark"] .admin-logo,
+html[data-theme="dark"] .guru-logo,
+html[data-theme="dark"] .siswa-logo,
+html[data-theme="dark"] .kurikulum-logo,
+html[data-theme="dark"] .kepsek-logo {
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .logo span,
+html[data-theme="dark"] .admin-logo span,
+html[data-theme="dark"] .guru-logo span,
+html[data-theme="dark"] .siswa-logo span,
+html[data-theme="dark"] .kurikulum-logo span,
+html[data-theme="dark"] .kepsek-logo span {
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] .nav-menu {
+  color: var(--dm-text-secondary);
+}
+
+html[data-theme="dark"] .nav-menu a:hover {
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .login-button,
+html[data-theme="dark"] .primary-button,
+html[data-theme="dark"] .login-submit,
+html[data-theme="dark"] .add-button,
+html[data-theme="dark"] .save-button,
+html[data-theme="dark"] .download-button,
+html[data-theme="dark"] .edit-profile-button,
+html[data-theme="dark"] .report-download-button,
+html[data-theme="dark"] .profile-edit-button,
+html[data-theme="dark"] .profile-save-button {
+  background: var(--dm-accent-btn);
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .primary-button:hover,
+html[data-theme="dark"] .login-submit:hover,
+html[data-theme="dark"] .add-button:hover,
+html[data-theme="dark"] .save-button:hover,
+html[data-theme="dark"] .download-button:hover,
+html[data-theme="dark"] .edit-profile-button:hover {
+  background: var(--dm-accent-btn-hover);
+}
+
+html[data-theme="dark"] .hero {
+  background: radial-gradient(
+      ellipse at 82% 48%,
+      rgba(59, 130, 246, 0.14),
+      transparent 42%
+    ),
+    var(--dm-bg);
+}
+
+html[data-theme="dark"] .hero-label {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-border-strong);
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .hero-label-dot,
+html[data-theme="dark"] .preview-progress span {
+  background: var(--dm-accent);
+}
+
+html[data-theme="dark"] .section-label,
+html[data-theme="dark"] .hero h1 span {
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .hero-description,
+html[data-theme="dark"] .info-section > p:not(.section-label),
+html[data-theme="dark"] .contact-section > p:not(.section-label),
+html[data-theme="dark"] .about-point p,
+html[data-theme="dark"] .feature-card p {
+  color: var(--dm-text-muted);
+}
+
+html[data-theme="dark"] .secondary-button {
+  background: var(--dm-surface-2);
+  color: var(--dm-accent);
+  border-color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .secondary-button:hover {
+  background: var(--dm-accent-soft);
+}
+
+html[data-theme="dark"] .stats,
+html[data-theme="dark"] .stats div + div {
+  border-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .stats strong {
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] .stats span,
+html[data-theme="dark"] .preview-trend,
+html[data-theme="dark"] .preview-period,
+html[data-theme="dark"] .preview-card span,
+html[data-theme="dark"] .activity small {
+  color: var(--dm-text-muted);
+}
+
+html[data-theme="dark"] .hero-visual::before,
+html[data-theme="dark"] .hero-visual::after {
+  border-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .dashboard-preview {
+  background: var(--dm-surface);
+  border-color: var(--dm-border);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .preview-header small {
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .preview-card {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .preview-progress,
+html[data-theme="dark"] .activity-icon,
+html[data-theme="dark"] .activity-check,
+html[data-theme="dark"] .hero-note-icon,
+html[data-theme="dark"] .about-point-icon,
+html[data-theme="dark"] .feature-number {
+  background: var(--dm-accent-soft);
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .activity {
+  border-bottom-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .hero-note {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-border-strong);
+  color: var(--dm-text-secondary);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .info-section {
+  background: var(--dm-surface);
+  border-top-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .about-point {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .feature-card {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .feature-card:hover {
+  border-color: var(--dm-accent);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.4);
+}
+
+html[data-theme="dark"] .contact-section {
+  background: var(--dm-bg);
+}
+
+/* LOGIN PAGE */
+html[data-theme="dark"] .login-page {
+  background: var(--dm-bg);
+}
+
+html[data-theme="dark"] .login-container {
+  background: var(--dm-surface);
+  border-color: var(--dm-border);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme="dark"] .login-info {
+  background: linear-gradient(155deg, #1d4ed8 0%, #0f2d6b 100%);
+}
+
+html[data-theme="dark"] .login-box {
+  background: var(--dm-surface);
+}
+
+html[data-theme="dark"] .login-header h2,
+html[data-theme="dark"] .login-demo p {
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] .login-header p,
+html[data-theme="dark"] .remember-me,
+html[data-theme="dark"] .login-back a,
+html[data-theme="dark"] .login-demo {
+  color: var(--dm-text-muted);
+}
+
+html[data-theme="dark"] .login-demo {
+  background: var(--dm-surface-2);
+}
+
+html[data-theme="dark"] .forgot-password,
+html[data-theme="dark"] .login-back a:hover {
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .login-error {
+  background: var(--dm-danger-bg);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: var(--dm-danger-text);
+}
+
+/* ROLE LAYOUT, SIDEBAR & HEADER */
+html[data-theme="dark"] .admin-layout,
+html[data-theme="dark"] .guru-layout,
+html[data-theme="dark"] .siswa-layout,
+html[data-theme="dark"] .kurikulum-layout,
+html[data-theme="dark"] .kepsek-layout {
+  background: var(--dm-bg);
+}
+
+html[data-theme="dark"] .admin-sidebar,
+html[data-theme="dark"] .guru-sidebar,
+html[data-theme="dark"] .siswa-sidebar,
+html[data-theme="dark"] .kurikulum-sidebar,
+html[data-theme="dark"] .kepsek-sidebar {
+  background: var(--dm-surface);
+  border-right-color: var(--dm-border);
+  scrollbar-color: var(--dm-border-strong) transparent;
+}
+
+html[data-theme="dark"] .admin-sidebar::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .guru-sidebar::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .siswa-sidebar::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .kurikulum-sidebar::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .kepsek-sidebar::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .admin-sidebar-menu::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .guru-sidebar-menu::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .siswa-sidebar-menu::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .kurikulum-sidebar-menu::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .kepsek-sidebar-menu::-webkit-scrollbar-thumb {
+  background: var(--dm-border-strong);
+}
+
+html[data-theme="dark"] .admin-role,
+html[data-theme="dark"] .guru-role,
+html[data-theme="dark"] .siswa-role,
+html[data-theme="dark"] .kurikulum-role,
+html[data-theme="dark"] .kepsek-role {
+  color: var(--dm-text-muted);
+}
+
+html[data-theme="dark"] .admin-sidebar-menu a,
+html[data-theme="dark"] .guru-sidebar-menu a,
+html[data-theme="dark"] .siswa-sidebar-menu a,
+html[data-theme="dark"] .kurikulum-sidebar-menu a,
+html[data-theme="dark"] .kepsek-sidebar-menu a {
+  color: var(--dm-text-secondary);
+}
+
+html[data-theme="dark"] .admin-sidebar-menu a:hover,
+html[data-theme="dark"] .guru-sidebar-menu a:hover,
+html[data-theme="dark"] .siswa-sidebar-menu a:hover,
+html[data-theme="dark"] .kurikulum-sidebar-menu a:hover,
+html[data-theme="dark"] .kepsek-sidebar-menu a:hover,
+html[data-theme="dark"] .admin-sidebar-menu a.active,
+html[data-theme="dark"] .guru-sidebar-menu a.active,
+html[data-theme="dark"] .siswa-sidebar-menu a.active,
+html[data-theme="dark"] .kurikulum-sidebar-menu a.active,
+html[data-theme="dark"] .kepsek-sidebar-menu a.active {
+  background: var(--dm-accent-soft);
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .admin-sidebar-bottom,
+html[data-theme="dark"] .guru-sidebar-bottom,
+html[data-theme="dark"] .siswa-sidebar-bottom,
+html[data-theme="dark"] .kurikulum-sidebar-bottom,
+html[data-theme="dark"] .kepsek-sidebar-bottom {
+  border-top-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .admin-sidebar-bottom a,
+html[data-theme="dark"] .guru-sidebar-bottom a,
+html[data-theme="dark"] .siswa-sidebar-bottom a,
+html[data-theme="dark"] .kurikulum-sidebar-bottom a,
+html[data-theme="dark"] .kepsek-sidebar-bottom a,
+html[data-theme="dark"] .admin-sidebar-bottom button,
+html[data-theme="dark"] .guru-sidebar-bottom button,
+html[data-theme="dark"] .siswa-sidebar-bottom button,
+html[data-theme="dark"] .kurikulum-sidebar-bottom button,
+html[data-theme="dark"] .kepsek-sidebar-bottom button {
+  color: var(--dm-danger-text);
+}
+
+html[data-theme="dark"] .admin-sidebar-bottom a:hover,
+html[data-theme="dark"] .guru-sidebar-bottom a:hover,
+html[data-theme="dark"] .siswa-sidebar-bottom a:hover,
+html[data-theme="dark"] .kurikulum-sidebar-bottom a:hover,
+html[data-theme="dark"] .kepsek-sidebar-bottom a:hover,
+html[data-theme="dark"] .admin-sidebar-bottom button:hover,
+html[data-theme="dark"] .guru-sidebar-bottom button:hover,
+html[data-theme="dark"] .siswa-sidebar-bottom button:hover,
+html[data-theme="dark"] .kurikulum-sidebar-bottom button:hover,
+html[data-theme="dark"] .kepsek-sidebar-bottom button:hover {
+  background: var(--dm-danger-bg);
+}
+
+html[data-theme="dark"] .admin-header,
+html[data-theme="dark"] .guru-header,
+html[data-theme="dark"] .siswa-header,
+html[data-theme="dark"] .kurikulum-header,
+html[data-theme="dark"] .kepsek-header {
+  background: rgba(17, 24, 39, 0.92);
+  border-bottom-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .admin-header h1,
+html[data-theme="dark"] .guru-header h1,
+html[data-theme="dark"] .siswa-header h1,
+html[data-theme="dark"] .kurikulum-header h1,
+html[data-theme="dark"] .kepsek-header h1,
+html[data-theme="dark"] .admin-user strong,
+html[data-theme="dark"] .guru-user strong,
+html[data-theme="dark"] .siswa-user strong,
+html[data-theme="dark"] .kurikulum-user strong,
+html[data-theme="dark"] .kepsek-user strong {
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] .admin-header-label,
+html[data-theme="dark"] .guru-header-label,
+html[data-theme="dark"] .siswa-header-label,
+html[data-theme="dark"] .kurikulum-header-label,
+html[data-theme="dark"] .kepsek-header-label {
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .admin-user span,
+html[data-theme="dark"] .guru-user span,
+html[data-theme="dark"] .siswa-user span,
+html[data-theme="dark"] .kurikulum-user span,
+html[data-theme="dark"] .kepsek-user span {
+  color: var(--dm-text-muted);
+}
+
+html[data-theme="dark"] .admin-user-avatar,
+html[data-theme="dark"] .guru-user-avatar,
+html[data-theme="dark"] .siswa-user-avatar,
+html[data-theme="dark"] .kurikulum-user-avatar,
+html[data-theme="dark"] .kepsek-user-avatar {
+  background: var(--dm-accent-soft);
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .sidebar-toggle-btn,
+html[data-theme="dark"] .sidebar-close-btn {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-border-strong);
+  color: var(--dm-text-secondary);
+}
+
+html[data-theme="dark"] .sidebar-toggle-btn:hover {
+  background: var(--dm-accent-soft);
+  border-color: var(--dm-accent);
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .sidebar-close-btn:hover {
+  background: var(--dm-danger-bg);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: var(--dm-danger-text);
+}
+
+/* INPUTS, SELECTS, TEXTAREAS */
+html[data-theme="dark"] .form-group label,
+html[data-theme="dark"] .profile-field label,
+html[data-theme="dark"] .nilai-penilaian-form label {
+  color: var(--dm-text-secondary);
+}
+
+html[data-theme="dark"] .form-group input,
+html[data-theme="dark"] .form-group select,
+html[data-theme="dark"] .form-group textarea,
+html[data-theme="dark"] .profile-field input,
+html[data-theme="dark"] .guru-search input,
+html[data-theme="dark"] .guru-toolbar select,
+html[data-theme="dark"] .soal-item textarea,
+html[data-theme="dark"] .soal-item input,
+html[data-theme="dark"] .siswa-tugas-toolbar input,
+html[data-theme="dark"] .siswa-tugas-toolbar select,
+html[data-theme="dark"] .siswa-tugas-form input[type="url"],
+html[data-theme="dark"] .siswa-tugas-form textarea,
+html[data-theme="dark"] .nilai-penilaian-form input,
+html[data-theme="dark"] .nilai-penilaian-form textarea,
+html[data-theme="dark"] .admin-dashboard-user-controls input,
+html[data-theme="dark"] .admin-dashboard-user-controls select,
+html[data-theme="dark"] .kurikulum-search {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-border-strong);
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] .form-group input::placeholder,
+html[data-theme="dark"] .form-group textarea::placeholder,
+html[data-theme="dark"] .guru-search input::placeholder,
+html[data-theme="dark"] .siswa-tugas-toolbar input::placeholder,
+html[data-theme="dark"] .kurikulum-search::placeholder {
+  color: var(--dm-text-muted);
+}
+
+html[data-theme="dark"] .form-group input:focus,
+html[data-theme="dark"] .form-group select:focus,
+html[data-theme="dark"] .form-group textarea:focus,
+html[data-theme="dark"] .profile-field input:focus,
+html[data-theme="dark"] .guru-search input:focus,
+html[data-theme="dark"] .soal-item textarea:focus,
+html[data-theme="dark"] .soal-item input:focus,
+html[data-theme="dark"] .siswa-tugas-form input[type="url"]:focus,
+html[data-theme="dark"] .siswa-tugas-form textarea:focus,
+html[data-theme="dark"] .kurikulum-search:focus {
+  border-color: var(--dm-accent);
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.16);
+}
+
+html[data-theme="dark"] .profile-field input:disabled {
+  background: var(--dm-surface-3);
+  color: var(--dm-text-muted);
+}
+
+/* COMMON CARDS, PANELS, TABLES, MANAGEMENT */
+html[data-theme="dark"] .dashboard-welcome h1,
+html[data-theme="dark"] .dashboard-welcome p,
+html[data-theme="dark"] .dashboard-card strong,
+html[data-theme="dark"] .dashboard-panel-header h2,
+html[data-theme="dark"] .management-header h1,
+html[data-theme="dark"] .management-header h2,
+html[data-theme="dark"] .form-header h2,
+html[data-theme="dark"] .stat-card strong,
+html[data-theme="dark"] .quick-link strong,
+html[data-theme="dark"] .download-card h3,
+html[data-theme="dark"] .profile-row strong,
+html[data-theme="dark"] .profile-page-top h2,
+html[data-theme="dark"] .kurikulum-dashboard .dashboard-panel h2 {
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] .dashboard-card span,
+html[data-theme="dark"] .dashboard-card small,
+html[data-theme="dark"] .dashboard-panel-header p,
+html[data-theme="dark"] .management-header p,
+html[data-theme="dark"] .form-header p,
+html[data-theme="dark"] .stat-card span,
+html[data-theme="dark"] .quick-link small,
+html[data-theme="dark"] .download-card p,
+html[data-theme="dark"] .profile-row span,
+html[data-theme="dark"] .profile-page-top p,
+html[data-theme="dark"] .profile-field small,
+html[data-theme="dark"] .kurikulum-dashboard .dashboard-panel > p,
+html[data-theme="dark"] .empty-table {
+  color: var(--dm-text-muted) !important;
+}
+
+html[data-theme="dark"] .dashboard-card,
+html[data-theme="dark"] .dashboard-panel,
+html[data-theme="dark"] .dashboard-table,
+html[data-theme="dark"] .management-card,
+html[data-theme="dark"] .user-form-card,
+html[data-theme="dark"] .download-card,
+html[data-theme="dark"] .profile-card,
+html[data-theme="dark"] .profile-page-card,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .quick-link {
+  background: var(--dm-surface);
+  border-color: var(--dm-border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+}
+
+html[data-theme="dark"] .quick-link:hover {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .panel-action,
+html[data-theme="dark"] .edit-button,
+html[data-theme="dark"] .edit-button.view-button,
+html[data-theme="dark"] .role-badge,
+html[data-theme="dark"] .dashboard-card-icon,
+html[data-theme="dark"] .form-icon,
+html[data-theme="dark"] .stat-icon,
+html[data-theme="dark"] .download-icon,
+html[data-theme="dark"] .download-note,
+html[data-theme="dark"] .profile-role-badge,
+html[data-theme="dark"] .management-message {
+  background: var(--dm-accent-soft);
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .panel-action:hover,
+html[data-theme="dark"] .edit-button:hover {
+  background: var(--dm-accent-soft-hover);
+}
+
+html[data-theme="dark"] .delete-button {
+  background: var(--dm-danger-bg);
+  color: var(--dm-danger-text);
+}
+
+html[data-theme="dark"] .delete-button:hover {
+  background: rgba(239, 68, 68, 0.26);
+}
+
+html[data-theme="dark"] .cancel-button,
+html[data-theme="dark"] .profile-cancel-button {
+  background: var(--dm-surface-3);
+  color: var(--dm-text-secondary);
+}
+
+html[data-theme="dark"] .cancel-button:hover,
+html[data-theme="dark"] .profile-cancel-button:hover {
+  background: var(--dm-border-strong);
+}
+
+html[data-theme="dark"] .close-form {
+  color: var(--dm-text-muted);
+}
+
+html[data-theme="dark"] .close-form:hover {
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] .dashboard-table th {
+  background: var(--dm-surface-2);
+  color: var(--dm-text-secondary);
+  border-bottom-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .dashboard-table td {
+  color: var(--dm-text-secondary);
+  border-bottom-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .dashboard-table tbody tr:hover {
+  background: var(--dm-surface-2);
+}
+
+html[data-theme="dark"] .profile-row {
+  border-bottom-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .profile-divider {
+  background: var(--dm-border);
+}
+
+html[data-theme="dark"] .profile-message-success {
+  background: var(--dm-success-bg);
+  color: var(--dm-success-text);
+}
+
+html[data-theme="dark"] .profile-message-error {
+  background: var(--dm-danger-bg);
+  color: var(--dm-danger-text);
+}
+
+html[data-theme="dark"] .status-active {
+  background: var(--dm-success-bg);
+  color: var(--dm-success-text);
+}
+
+html[data-theme="dark"] .status-inactive {
+  color: var(--dm-danger-text);
+}
+
+/* KURIKULUM, KEPSEK, LAPORAN & MONITORING */
+html[data-theme="dark"] .data-sekolah-card,
+html[data-theme="dark"] .kurikulum-data-sekolah-card,
+html[data-theme="dark"] .report-card,
+html[data-theme="dark"] .incoming-report-card {
+  background: var(--dm-surface);
+  border-color: var(--dm-border);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme="dark"] .kurikulum-data-sekolah-heading {
+  background: linear-gradient(
+    135deg,
+    var(--dm-surface) 0%,
+    var(--dm-surface-2) 100%
+  );
+  border-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .data-sekolah-card:hover,
+html[data-theme="dark"] .kurikulum-data-sekolah-card:hover {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .data-sekolah-card-icon,
+html[data-theme="dark"] .kurikulum-data-sekolah-card-icon,
+html[data-theme="dark"] .report-icon,
+html[data-theme="dark"] .incoming-report-icon {
+  background: var(--dm-accent-soft);
+  border-color: var(--dm-border-strong);
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .data-sekolah-card-arrow {
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .kurikulum-data-sekolah-card-arrow {
+  background: var(--dm-accent-btn);
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .data-sekolah-card h2,
+html[data-theme="dark"] .kurikulum-data-sekolah-card-content h2,
+html[data-theme="dark"] .summary-item strong,
+html[data-theme="dark"] .activity-item strong,
+html[data-theme="dark"] .monitoring-row strong,
+html[data-theme="dark"] .status-box strong,
+html[data-theme="dark"] .report-header h2,
+html[data-theme="dark"] .report-card-content h3,
+html[data-theme="dark"] .incoming-report-card h3 {
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] .data-sekolah-card p,
+html[data-theme="dark"] .kurikulum-data-sekolah-card-content p,
+html[data-theme="dark"] .summary-item span,
+html[data-theme="dark"] .summary-item small,
+html[data-theme="dark"] .activity-item span,
+html[data-theme="dark"] .activity-item small,
+html[data-theme="dark"] .monitoring-row span:not(.status-active),
+html[data-theme="dark"] .status-box small,
+html[data-theme="dark"] .report-header p,
+html[data-theme="dark"] .report-card-content p,
+html[data-theme="dark"] .incoming-report-card > p {
+  color: var(--dm-text-muted);
+}
+
+html[data-theme="dark"] .kurikulum-data-sekolah-card-content,
+html[data-theme="dark"] .activity-item,
+html[data-theme="dark"] .monitoring-row {
+  border-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .data-sekolah-back {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-border-strong);
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .data-sekolah-back:hover {
+  background: var(--dm-accent-soft);
+  border-color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .summary-item,
+html[data-theme="dark"] .status-box,
+html[data-theme="dark"] .report-period,
+html[data-theme="dark"] .incoming-report-type,
+html[data-theme="dark"] .incoming-report-meta span {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-border);
+  color: var(--dm-text-secondary);
+}
+
+html[data-theme="dark"] .report-preview-button {
+  background: var(--dm-accent-soft);
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .report-cancel-button {
+  background: var(--dm-surface-3);
+  color: var(--dm-text-secondary);
+}
+
+html[data-theme="dark"] .report-modal,
+html[data-theme="dark"] .kurikulum-preview-modal {
+  background: var(--dm-surface);
+  border: 1px solid var(--dm-border);
+}
+
+html[data-theme="dark"] .report-modal-header,
+html[data-theme="dark"] .report-modal-footer,
+html[data-theme="dark"] .kurikulum-preview-modal dl div {
+  border-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .report-modal-header span,
+html[data-theme="dark"] .report-document-title h1 {
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .report-modal-header h2,
+html[data-theme="dark"] .report-document-title h2,
+html[data-theme="dark"] .report-document-section h3,
+html[data-theme="dark"] .report-summary strong {
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] .report-document-title p,
+html[data-theme="dark"] .report-document-section p,
+html[data-theme="dark"] .report-summary span,
+html[data-theme="dark"] .kurikulum-preview-modal dd {
+  color: var(--dm-text-muted);
+}
+
+html[data-theme="dark"] .report-close-button,
+html[data-theme="dark"] .kurikulum-preview-header button {
+  background: var(--dm-surface-2);
+  color: var(--dm-text-secondary);
+}
+
+html[data-theme="dark"] .report-document-line {
+  background: var(--dm-border);
+}
+
+html[data-theme="dark"] .report-summary div {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-border);
+}
+
+/* GURU PAGES */
+html[data-theme="dark"] .guru-panel,
+html[data-theme="dark"] .guru-kartu,
+html[data-theme="dark"] .guru-modal,
+html[data-theme="dark"] .guru-dashboard-summary > a,
+html[data-theme="dark"] .guru-dashboard-summary > div {
+  background: var(--dm-surface);
+  border-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .guru-dashboard .guru-stat-card:hover,
+html[data-theme="dark"] .guru-kartu:hover,
+html[data-theme="dark"] .guru-dashboard-summary > a:hover {
+  border-color: var(--dm-accent);
+  background: var(--dm-surface-2);
+}
+
+html[data-theme="dark"] .guru-panel-head h2,
+html[data-theme="dark"] .guru-aktivitas strong,
+html[data-theme="dark"] .guru-ringkasan strong,
+html[data-theme="dark"] .guru-kartu h3,
+html[data-theme="dark"] .guru-modal-head h2,
+html[data-theme="dark"] .guru-dashboard-welcome h1,
+html[data-theme="dark"] .guru-dashboard-summary strong,
+html[data-theme="dark"] .soal-preview h4,
+html[data-theme="dark"] .soal-preview-item strong {
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] .guru-panel-head span,
+html[data-theme="dark"] .guru-panel-empty,
+html[data-theme="dark"] .guru-aktivitas small,
+html[data-theme="dark"] .guru-ringkasan span,
+html[data-theme="dark"] .guru-kartu p,
+html[data-theme="dark"] .guru-modal-head small,
+html[data-theme="dark"] .guru-modal-body p,
+html[data-theme="dark"] .guru-dashboard-welcome > div > p:last-child,
+html[data-theme="dark"] .guru-dashboard .guru-stat-card .dashboard-card-body small,
+html[data-theme="dark"] .guru-dashboard-summary span,
+html[data-theme="dark"] .guru-dashboard-panel-head > div > p,
+html[data-theme="dark"] .opsi-hint,
+html[data-theme="dark"] .soal-preview-opsi {
+  color: var(--dm-text-muted);
+}
+
+html[data-theme="dark"] .guru-aktivitas li,
+html[data-theme="dark"] .guru-modal-head {
+  border-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .guru-ringkasan > div,
+html[data-theme="dark"] .guru-kartu-meta span,
+html[data-theme="dark"] .materi-video,
+html[data-theme="dark"] .materi-pdf,
+html[data-theme="dark"] .materi-teks,
+html[data-theme="dark"] .soal-preview-item {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-border);
+  color: var(--dm-text-secondary);
+}
+
+html[data-theme="dark"] .guru-tag-materi,
+html[data-theme="dark"] .guru-badge-teks,
+html[data-theme="dark"] .guru-badge-pg,
+html[data-theme="dark"] .predikat-B {
+  background: var(--dm-accent-soft);
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .guru-tag-tugas,
+html[data-theme="dark"] .guru-status-mendesak,
+html[data-theme="dark"] .predikat-C {
+  background: var(--dm-warning-bg);
+  color: var(--dm-warning-text);
+}
+
+html[data-theme="dark"] .guru-tag-asesmen,
+html[data-theme="dark"] .guru-badge-link,
+html[data-theme="dark"] .guru-badge-isian,
+html[data-theme="dark"] .guru-status-aktif,
+html[data-theme="dark"] .guru-dashboard-active-badge.is-active,
+html[data-theme="dark"] .predikat-A {
+  background: var(--dm-success-bg);
+  color: var(--dm-success-text);
+}
+
+html[data-theme="dark"] .guru-badge-pdf,
+html[data-theme="dark"] .guru-badge-youtube,
+html[data-theme="dark"] .soal-hapus,
+html[data-theme="dark"] .opsi-hapus,
+html[data-theme="dark"] .predikat-D {
+  background: var(--dm-danger-bg);
+  color: var(--dm-danger-text);
+}
+
+html[data-theme="dark"] .guru-badge-esai {
+  background: var(--dm-purple-bg);
+  color: var(--dm-purple-text);
+}
+
+html[data-theme="dark"] .guru-status-selesai,
+html[data-theme="dark"] .guru-status-netral,
+html[data-theme="dark"] .guru-dashboard-active-badge.is-inactive,
+html[data-theme="dark"] .predikat-E {
+  background: var(--dm-surface-3);
+  color: var(--dm-text-muted);
+}
+
+html[data-theme="dark"] .view-button {
+  background: var(--dm-accent-soft);
+  border-color: rgba(96, 165, 250, 0.35);
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .view-button:hover {
+  background: var(--dm-accent-soft-hover);
+}
+
+html[data-theme="dark"] .tipe-pilihan button,
+html[data-theme="dark"] .soal-tambah,
+html[data-theme="dark"] .opsi-tambah,
+html[data-theme="dark"] .guru-dashboard-refresh,
+html[data-theme="dark"] .guru-dashboard-alert button,
+html[data-theme="dark"] .guru-dashboard-filters button {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-border-strong);
+  color: var(--dm-text-secondary);
+}
+
+html[data-theme="dark"] .tipe-pilihan button.tipe-aktif,
+html[data-theme="dark"] .guru-dashboard-filters button.active {
+  background: var(--dm-accent-soft);
+  border-color: var(--dm-accent);
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .upload-drop,
+html[data-theme="dark"] .soal-item {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-border-strong);
+  color: var(--dm-text-secondary);
+}
+
+html[data-theme="dark"] .upload-drop:hover,
+html[data-theme="dark"] .soal-tambah:hover,
+html[data-theme="dark"] .opsi-tambah:hover {
+  background: var(--dm-accent-soft);
+  border-color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .soal-head span,
+html[data-theme="dark"] .guru-dashboard-eyebrow,
+html[data-theme="dark"] .guru-dashboard-arrow,
+html[data-theme="dark"] .guru-dashboard-open,
+html[data-theme="dark"] .nilai-final {
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .opsi-label {
+  background: var(--dm-accent-soft);
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .upload-info,
+html[data-theme="dark"] .soal-preview-item small,
+html[data-theme="dark"] .soal-preview-opsi .opsi-benar {
+  color: var(--dm-success-text);
+}
+
+html[data-theme="dark"] .guru-dashboard-alert,
+html[data-theme="dark"] .siswa-dashboard-alert,
+html[data-theme="dark"] .admin-dashboard-alert {
+  background: var(--dm-warning-bg);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: var(--dm-warning-text);
+}
+
+html[data-theme="dark"] .nilai-kolom-terpisah {
+  background: var(--dm-surface-2);
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] .nilai-nis,
+html[data-theme="dark"] .nilai-belum {
+  color: var(--dm-text-muted);
+}
+
+html[data-theme="dark"] .nilai-info-final {
+  background: var(--dm-accent-soft);
+  border-color: rgba(96, 165, 250, 0.35);
+  color: var(--dm-accent);
+}
+
+/* SISWA PAGES */
+html[data-theme="dark"] .siswa-dashboard-welcome {
+  background: linear-gradient(
+    120deg,
+    var(--dm-surface-2) 0%,
+    var(--dm-surface) 78%
+  );
+  border-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .siswa-dashboard-eyebrow,
+html[data-theme="dark"] .siswa-dashboard-card small,
+html[data-theme="dark"] .siswa-dashboard-open,
+html[data-theme="dark"] .siswa-dashboard-text-link,
+html[data-theme="dark"] .siswa-dashboard-material:hover .siswa-dashboard-material-info strong,
+html[data-theme="dark"] .siswa-dashboard-material > span:last-child {
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .siswa-dashboard-class,
+html[data-theme="dark"] .siswa-dashboard-card-icon,
+html[data-theme="dark"] .siswa-dashboard-activity-mark,
+html[data-theme="dark"] .siswa-dashboard-material-type {
+  background: var(--dm-accent-soft);
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .siswa-dashboard-welcome h1,
+html[data-theme="dark"] .siswa-dashboard-card strong,
+html[data-theme="dark"] .siswa-dashboard-panel-heading h2,
+html[data-theme="dark"] .siswa-dashboard-activity-info strong,
+html[data-theme="dark"] .siswa-dashboard-material-info strong,
+html[data-theme="dark"] .siswa-tugas-summary strong,
+html[data-theme="dark"] .siswa-tugas-card h2,
+html[data-theme="dark"] .siswa-tugas-deadline strong {
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] .siswa-dashboard-welcome p:not(.siswa-dashboard-eyebrow),
+html[data-theme="dark"] .siswa-dashboard-card-label,
+html[data-theme="dark"] .siswa-dashboard-panel-heading p,
+html[data-theme="dark"] .siswa-dashboard-activity-info span,
+html[data-theme="dark"] .siswa-dashboard-material-info small,
+html[data-theme="dark"] .siswa-tugas-summary span,
+html[data-theme="dark"] .siswa-tugas-description,
+html[data-theme="dark"] .siswa-tugas-deadline {
+  color: var(--dm-text-muted);
+}
+
+html[data-theme="dark"] .siswa-dashboard-card,
+html[data-theme="dark"] .siswa-dashboard-panel,
+html[data-theme="dark"] .siswa-tugas-summary > div,
+html[data-theme="dark"] .siswa-tugas-card,
+html[data-theme="dark"] .siswa-tugas-empty,
+html[data-theme="dark"] .siswa-asesmen-option,
+html[data-theme="dark"] .siswa-asesmen-question {
+  background: var(--dm-surface);
+  border-color: var(--dm-border);
+  color: var(--dm-text-secondary);
+}
+
+html[data-theme="dark"] .siswa-dashboard-card:hover,
+html[data-theme="dark"] .siswa-dashboard-card:focus-visible {
+  border-color: var(--dm-accent);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] .siswa-dashboard-refresh,
+html[data-theme="dark"] .siswa-dashboard-alert button,
+html[data-theme="dark"] .siswa-dashboard-filters button {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-border-strong);
+  color: var(--dm-text-secondary);
+}
+
+html[data-theme="dark"] .siswa-dashboard-filters button.active {
+  background: var(--dm-accent-soft);
+  border-color: var(--dm-accent);
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .siswa-dashboard-empty,
+html[data-theme="dark"] .siswa-tugas-meta span,
+html[data-theme="dark"] .siswa-tugas-instructions {
+  background: var(--dm-surface-2);
+  color: var(--dm-text-secondary);
+}
+
+html[data-theme="dark"] .siswa-dashboard-activity,
+html[data-theme="dark"] .siswa-dashboard-material,
+html[data-theme="dark"] .siswa-tugas-deadline {
+  border-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .siswa-tugas-status.is-submitted,
+html[data-theme="dark"] .siswa-dashboard-status.is-done,
+html[data-theme="dark"] .siswa-tugas-submission-info {
+  background: var(--dm-success-bg);
+  border-color: rgba(74, 222, 128, 0.3);
+  color: var(--dm-success-text);
+}
+
+html[data-theme="dark"] .siswa-tugas-status.is-pending,
+html[data-theme="dark"] .siswa-dashboard-status.is-pending,
+html[data-theme="dark"] .siswa-tugas-closed-note,
+html[data-theme="dark"] .siswa-tugas-submit-message {
+  background: var(--dm-warning-bg);
+  color: var(--dm-warning-text);
+}
+
+html[data-theme="dark"] .siswa-tugas-status.is-closed {
+  background: var(--dm-surface-3);
+  color: var(--dm-text-muted);
+}
+
+/* ADMIN DASHBOARD WIDGETS */
+html[data-theme="dark"] .admin-dashboard-eyebrow,
+html[data-theme="dark"] .admin-dashboard-card-arrow,
+html[data-theme="dark"] .admin-dashboard-panel-heading > a,
+html[data-theme="dark"] .admin-dashboard-shortcuts > a:hover strong,
+html[data-theme="dark"] .admin-dashboard-shortcuts > a > span:last-child {
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .admin-dashboard-welcome h1,
+html[data-theme="dark"] .admin-dashboard-secondary-stats strong,
+html[data-theme="dark"] .admin-dashboard-panel-heading h2,
+html[data-theme="dark"] .admin-dashboard-user-info strong,
+html[data-theme="dark"] .admin-dashboard-role-row > div:first-child strong,
+html[data-theme="dark"] .admin-dashboard-shortcuts strong {
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] .admin-dashboard-welcome > div > p:last-child,
+html[data-theme="dark"] .admin-dashboard-secondary-stats span,
+html[data-theme="dark"] .admin-dashboard-panel-heading p,
+html[data-theme="dark"] .admin-dashboard-user-info small,
+html[data-theme="dark"] .admin-dashboard-role-row > div:first-child,
+html[data-theme="dark"] .admin-dashboard-role-row > small,
+html[data-theme="dark"] .admin-dashboard-shortcuts small {
+  color: var(--dm-text-muted);
+}
+
+html[data-theme="dark"] .admin-dashboard-refresh,
+html[data-theme="dark"] .admin-dashboard-alert button,
+html[data-theme="dark"] .admin-dashboard-secondary-stats > a {
+  background: var(--dm-surface);
+  border-color: var(--dm-border);
+  color: var(--dm-text-secondary);
+}
+
+html[data-theme="dark"] .admin-dashboard-secondary-stats > a:hover,
+html[data-theme="dark"] .admin-dashboard-stat-card:hover,
+html[data-theme="dark"] .admin-dashboard-stat-card:focus-visible {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .admin-dashboard-stat-card .dashboard-card-body small,
+html[data-theme="dark"] .admin-dashboard-role.role-kepala-sekolah,
+html[data-theme="dark"] .admin-dashboard-user-status.is-active {
+  background: var(--dm-success-bg);
+  color: var(--dm-success-text);
+}
+
+html[data-theme="dark"] .admin-dashboard-stat-card .dashboard-card-body small {
+  background: transparent;
+}
+
+html[data-theme="dark"] .admin-dashboard-user,
+html[data-theme="dark"] .admin-dashboard-shortcut-heading,
+html[data-theme="dark"] .admin-dashboard-shortcuts > a {
+  border-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .admin-dashboard-user-avatar,
+html[data-theme="dark"] .admin-dashboard-role,
+html[data-theme="dark"] .admin-dashboard-shortcut-icon {
+  background: var(--dm-accent-soft);
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .admin-dashboard-role.role-guru {
+  background: var(--dm-purple-bg);
+  color: var(--dm-purple-text);
+}
+
+html[data-theme="dark"] .admin-dashboard-role.role-admin {
+  background: var(--dm-warning-bg);
+  color: var(--dm-warning-text);
+}
+
+html[data-theme="dark"] .admin-dashboard-role.role-kurikulum {
+  background: var(--dm-teal-bg);
+  color: var(--dm-teal-text);
+}
+
+html[data-theme="dark"] .admin-dashboard-user-status.is-inactive,
+html[data-theme="dark"] .admin-dashboard-empty,
+html[data-theme="dark"] .admin-dashboard-role-track {
+  background: var(--dm-surface-2);
+  color: var(--dm-text-muted);
+}
+
+html[data-theme="dark"] .admin-dashboard-role-track > span {
+  background: var(--dm-accent);
+}
+
+/* GURU IMPORT SOAL CBT */
+html[data-theme="dark"] .import-soal-card,
+html[data-theme="dark"] .import-soal-item {
+  background: var(--dm-surface);
+  border-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .import-soal-item.has-warning {
+  border-color: rgba(251, 191, 36, 0.45);
+  background: rgba(245, 158, 11, 0.06);
+}
+
+html[data-theme="dark"] .import-dropzone,
+html[data-theme="dark"] .import-guide-box,
+html[data-theme="dark"] .import-weight-bar,
+html[data-theme="dark"] .import-save-box {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-border-strong);
+  color: var(--dm-text-secondary);
+}
+
+html[data-theme="dark"] .import-dropzone:hover,
+html[data-theme="dark"] .import-dropzone.is-dragging {
+  border-color: var(--dm-accent);
+  background: var(--dm-accent-soft);
+}
+
+html[data-theme="dark"] .import-dropzone-icon,
+html[data-theme="dark"] .import-opt-letter {
+  background: var(--dm-accent-soft);
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .import-dropzone-copy strong,
+html[data-theme="dark"] .import-guide-box strong,
+html[data-theme="dark"] .import-summary-card strong,
+html[data-theme="dark"] .import-soal-question,
+html[data-theme="dark"] .import-save-header h3 {
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] .import-dropzone-copy span,
+html[data-theme="dark"] .import-guide-box small,
+html[data-theme="dark"] .import-summary-card span,
+html[data-theme="dark"] .import-inline-weight,
+html[data-theme="dark"] .import-soal-meta,
+html[data-theme="dark"] .soal-pembahasan-note {
+  color: var(--dm-text-muted) !important;
+}
+
+html[data-theme="dark"] .import-guide-box pre,
+html[data-theme="dark"] .import-weight-control input,
+html[data-theme="dark"] .import-inline-weight input,
+html[data-theme="dark"] .import-filter-pills button {
+  background: var(--dm-surface);
+  border-color: var(--dm-border-strong);
+  color: var(--dm-text-secondary);
+}
+
+html[data-theme="dark"] .import-filter-pills button.active {
+  background: var(--dm-accent-soft);
+  border-color: var(--dm-accent);
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .import-summary-card {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .import-summary-card.is-success,
+html[data-theme="dark"] .import-badge-ok,
+html[data-theme="dark"] .import-soal-options li.is-correct {
+  background: var(--dm-success-bg);
+  border-color: rgba(74, 222, 128, 0.3);
+  color: var(--dm-success-text);
+}
+
+html[data-theme="dark"] .import-summary-card.is-success strong {
+  color: var(--dm-success-text);
+}
+
+html[data-theme="dark"] .import-summary-card.is-danger,
+html[data-theme="dark"] .import-failed-box,
+html[data-theme="dark"] .import-badge-dup,
+html[data-theme="dark"] .import-alert-error {
+  background: var(--dm-danger-bg);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: var(--dm-danger-text);
+}
+
+html[data-theme="dark"] .import-summary-card.is-danger strong,
+html[data-theme="dark"] .import-failed-box small {
+  color: var(--dm-danger-text);
+}
+
+html[data-theme="dark"] .import-summary-card.is-warning,
+html[data-theme="dark"] .import-badge-warn,
+html[data-theme="dark"] .import-soal-warnings {
+  background: var(--dm-warning-bg);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: var(--dm-warning-text);
+}
+
+html[data-theme="dark"] .import-summary-card.is-warning strong {
+  color: var(--dm-warning-text);
+}
+
+html[data-theme="dark"] .import-summary-card.is-review,
+html[data-theme="dark"] .import-alert-info {
+  background: var(--dm-accent-soft);
+  border-color: rgba(96, 165, 250, 0.35);
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .import-summary-card.is-review strong,
+html[data-theme="dark"] .import-soal-num,
+html[data-theme="dark"] .soal-bobot-tag {
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .import-soal-options li {
+  background: var(--dm-surface-2);
+  color: var(--dm-text-secondary);
+}

@@ -4,12 +4,17 @@ export type JenisAsesmen = "esai" | "pg";
 
 export interface ISoalAsesmen {
   pertanyaan: string;
+  tipe?: JenisAsesmen;
   /** Opsi jawaban untuk soal pilihan ganda */
   opsi: string[];
   /** Indeks opsi yang benar (0-4), -1 bila tidak ada */
   jawabanBenar: number;
-  /** Kunci / pembahasan jawaban (untuk esai) */
+  /** Kunci / pedoman jawaban (untuk esai atau label kunci) */
   kunciJawaban: string;
+  /** Bobot nilai per soal */
+  bobot?: number;
+  /** Pembahasan jawaban jika tersedia */
+  pembahasan?: string;
 }
 
 export interface IAsesmen {
@@ -37,6 +42,11 @@ const SoalAsesmenSchema = new Schema<ISoalAsesmen>(
       trim: true,
     },
 
+    tipe: {
+      type: String,
+      enum: ["esai", "pg"],
+    },
+
     opsi: {
       type: [String],
       default: [],
@@ -48,6 +58,18 @@ const SoalAsesmenSchema = new Schema<ISoalAsesmen>(
     },
 
     kunciJawaban: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    bobot: {
+      type: Number,
+      default: 1,
+      min: 0,
+    },
+
+    pembahasan: {
       type: String,
       trim: true,
       default: "",
