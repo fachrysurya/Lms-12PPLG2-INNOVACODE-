@@ -41,24 +41,30 @@ export type ImportParseResult = {
 };
 
 const EXPLICIT_QUESTION_START_RE =
-  /^\s*(?:Q\s*(\d+)\s*(?:>:|>|:|\)|\.|-)|(?:Soal|Pertanyaan)\s*(?:No\.?\s*)?(\d+)\s*(?:>:|>|:|\)|\.|-)|No\.?\s*(\d+)\s*(?:>:|>|:|\)|\.))\s*(.*)$/i;
+  /^\s*(?:Q\s*(\d+)\s*(?:>:|>|:|\)|\.-)|(?:Soal|Pertanyaan)\s*(?:No\.?\s*)?(\d+)\s*(?:>:|>|:|\)|\.-)|No\.?\s*(\d+)\s*(?:>:|>|\.|:))\s*(.*)$/i;
 
 const NUMBERED_QUESTION_START_RE = /^\s*(\d+)\s*(?:\.|\))\s+(.+)$/;
 
 const OPTION_LINE_RE =
   /^\s*(?:\(([A-Ea-e])\)|\[([A-Ea-e])\]|([A-Ea-e])\s*(?:>:|>|\)|\.|:))\s*(.*)$/;
 
+// Separator WAJIB ada agar tidak false-positive menangkap kalimat biasa.
+// Contoh cocok: "Kunci Jawaban: B", "Jawaban Benar: C", "K>: E", "Answer = B", "Kunci - D", "Jawaban B"
 const KEY_LINE_RE =
-  /^\s*(?:K\s*(?:>:|>|:)|(?:Kunci\s*Jawaban|Kunci|Jawaban\s*Benar|Jawaban|Answer|Key)\s*(?:>:|>|:|-)?)\s*(.*)$/i;
+  /^\s*(?:K\s*(?:>:|>|:)|(?:Kunci\s*Jawaban|Kunci|Jawaban\s*Benar|Jawaban|Answer|Key)\s*(?:>:|>|:|=|-|\s))\s*(.*)$/i;
 
+// Separator WAJIB untuk mencegah false-positive
 const WEIGHT_LINE_RE =
-  /^\s*(?:PT\s*(?:>:|>|:)|(?:Bobot\s*Nilai|Bobot|Poin|Points?|Skor|Score)\s*(?:>:|>|:|-)?)\s*(.*)$/i;
+  /^\s*(?:PT\s*(?:>:|>|:)|(?:Bobot\s*Nilai|Bobot|Poin|Points?|Skor|Score)\s*(?:>:|>|:|=|-))\s*(.*)$/i;
 
+// Separator WAJIB. "Penjelasan" tanpa separator tidak dianggap baris pembahasan.
 const EXPLANATION_LINE_RE =
-  /^\s*(?:(?:PB|PEMBAHASAN|PENJELASAN|Pembahasan\s*Jawaban|Penjelasan|Pembahasan|Keterangan|Explanation)\s*(?:>:|>|:|-)?)\s*(.*)$/i;
+  /^\s*(?:(?:PB|Pembahasan\s*Jawaban|Penjelasan|Pembahasan|Keterangan|Explanation)\s*(?:>:|>|:|=|-))\s*(.*)$/i;
 
+// Standalone "T" dihapus karena false-positive (menangkap kata seperti "Teknologi", "Tentukan").
+// Separator WAJIB.
 const TYPE_LINE_RE =
-  /^\s*(?:(?:T|TIPE|TYPE|Tipe\s*Soal|Jenis\s*Soal|Jenis)\s*(?:>:|>|:|-)?)\s*(.*)$/i;
+  /^\s*(?:(?:TIPE|TYPE|Tipe\s*Soal|Jenis\s*Soal|Jenis)\s*(?:>:|>|:|=|-))\s*(.*)$/i;
 
 function normalizeWhitespace(value: string): string {
   return value
