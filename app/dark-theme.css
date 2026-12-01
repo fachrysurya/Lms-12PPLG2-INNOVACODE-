@@ -1400,6 +1400,13 @@ html[data-theme="dark"] .import-soal-options li {
   color: var(--dm-text-secondary);
 }
 
+@media (max-width: 768px) {
+  html[data-theme="dark"] .dashboard-panel > div.dashboard-table {
+    background: transparent;
+    border-color: transparent;
+  }
+}
+
 @media (max-width: 560px) {
   html[data-theme="dark"] .import-soal-controls {
     border-top-color: var(--dm-border);

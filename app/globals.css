@@ -3062,16 +3062,18 @@ button.dashboard-card {
 /* Table */
 .table-wrapper {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
-.dashboard-table {
+table.dashboard-table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 800px;
+  min-width: 720px;
 }
 
-.dashboard-table th {
+table.dashboard-table th {
   background: #f5f8fc;
   color: #344054;
   font-size: 13px;
@@ -3081,15 +3083,14 @@ button.dashboard-card {
   white-space: nowrap;
 }
 
-.dashboard-table td {
+table.dashboard-table td {
   padding: 14px;
   border-bottom: 1px solid #edf0f4;
   color: #344054;
   font-size: 14px;
-  white-space: nowrap;
 }
 
-.dashboard-table tbody tr:hover {
+table.dashboard-table tbody tr:hover {
   background: #fafcff;
 }
 
@@ -6543,9 +6544,50 @@ button.dashboard-card {
   }
 
   .table-wrapper,
-  .management-table-wrap {
+  .management-table-wrap,
+  div.dashboard-table {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .dashboard-panel,
+  .management-card,
+  .user-form-card {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .dashboard-panel > div.dashboard-table {
+    margin-top: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  table.dashboard-table,
+  .dashboard-table table {
+    min-width: 540px;
+    width: 100%;
+  }
+
+  table.dashboard-table th,
+  table.dashboard-table td,
+  .dashboard-table th,
+  .dashboard-table td {
+    padding: 10px 10px;
+    font-size: 13px;
+  }
+
+  table.dashboard-table td,
+  .dashboard-table td {
+    white-space: normal;
+    word-break: break-word;
   }
 }
 
@@ -6601,6 +6643,23 @@ button.dashboard-card {
   }
 
   .management-page {
+    padding: 14px 10px;
+  }
+
+  .admin-main,
+  .guru-main,
+  .siswa-main,
+  .kurikulum-main,
+  .kepsek-main {
+    padding: 14px 10px;
+  }
+
+  .dashboard-panel {
+    padding: 14px 12px;
+  }
+
+  .management-card,
+  .user-form-card {
     padding: 12px;
   }
 
