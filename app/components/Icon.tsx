@@ -29,7 +29,9 @@ export type IconName =
   | "dots-horizontal"
   | "menu"
   | "sun"
-  | "moon";
+  | "moon"
+  | "chevron-down"
+  | "logout";
 
 const paths: Record<IconName, React.ReactNode> = {
   user: (
@@ -230,6 +232,20 @@ const paths: Record<IconName, React.ReactNode> = {
   moon: (
     <>
       <path d="M20.2 14.5A8.2 8.2 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7z" />
+    </>
+  ),
+
+  "chevron-down": (
+    <>
+      <path d="m6 9 6 6 6-6" />
+    </>
+  ),
+
+  logout: (
+    <>
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <polyline points="16 17 21 12 16 7" />
+      <line x1="21" y1="12" x2="9" y2="12" />
     </>
   ),
 };

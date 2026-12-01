@@ -1412,3 +1412,53 @@ html[data-theme="dark"] .import-soal-options li {
     border-top-color: var(--dm-border);
   }
 }
+
+html[data-theme="dark"] .role-profile-trigger:hover,
+html[data-theme="dark"] .role-profile-trigger.is-open {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-border-strong);
+}
+
+html[data-theme="dark"] .role-profile-chevron {
+  color: var(--dm-text-muted);
+}
+
+html[data-theme="dark"] .role-profile-trigger.is-open .role-profile-chevron {
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .role-profile-dropdown {
+  background: var(--dm-surface);
+  border-color: var(--dm-border-strong);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .role-profile-dropdown-meta strong {
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] .role-profile-dropdown-meta span {
+  color: var(--dm-text-muted);
+}
+
+html[data-theme="dark"] .role-profile-dropdown-divider {
+  background: var(--dm-border);
+}
+
+html[data-theme="dark"] .role-profile-dropdown-item {
+  color: var(--dm-text-secondary);
+}
+
+html[data-theme="dark"] .role-profile-dropdown-item:hover {
+  background: var(--dm-accent-soft);
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .role-profile-dropdown-item.is-danger {
+  color: #f87171;
+}
+
+html[data-theme="dark"] .role-profile-dropdown-item.is-danger:hover {
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+}

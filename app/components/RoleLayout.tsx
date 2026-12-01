@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logoutAction } from "../actions/auth";
@@ -28,6 +28,7 @@ export type RoleLayoutProps = {
 };
 
 export default function RoleLayout({
+  role,
   rolePrefix,
   roleBadge,
   headerLabel,
@@ -37,12 +38,19 @@ export default function RoleLayout({
   children,
 }: RoleLayoutProps) {
   const [openPathname, setOpenPathname] = useState<string | null>(null);
+  const [profilePathname, setProfilePathname] = useState<string | null>(null);
+  const profileRef = useRef<HTMLDivElement | null>(null);
   const pathname = usePathname();
   const isOpen = openPathname === pathname;
+  const isProfileOpen = profilePathname === pathname;
 
   const closeSidebar = () => setOpenPathname(null);
   const toggleSidebar = () =>
     setOpenPathname((prev) => (prev === pathname ? null : pathname));
+
+  const closeProfile = () => setProfilePathname(null);
+  const toggleProfile = () =>
+    setProfilePathname((prev) => (prev === pathname ? null : pathname));
 
   // Handle ESC key and lock body scroll on mobile when sidebar is open
   useEffect(() => {
@@ -64,6 +72,36 @@ export default function RoleLayout({
       document.body.classList.remove("sidebar-open-locked");
     };
   }, [isOpen]);
+
+  // Close profile dropdown on outside click or Escape
+  useEffect(() => {
+    if (!isProfileOpen) return;
+
+    const handlePointerDown = (e: MouseEvent | TouchEvent) => {
+      if (
+        profileRef.current &&
+        !profileRef.current.contains(e.target as Node)
+      ) {
+        setProfilePathname(null);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setProfilePathname(null);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("touchstart", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("touchstart", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isProfileOpen]);
 
   const isLinkActive = (item: MenuItem) => {
     if (pathname === item.href) return true;
@@ -160,15 +198,66 @@ export default function RoleLayout({
           <div className="role-header-right">
             <ThemeToggle compactOnMobile />
 
-            <div className={`${rolePrefix}-user`}>
-              <div className={`${rolePrefix}-user-avatar`}>
-                {user.nama ? user.nama.charAt(0).toUpperCase() : "U"}
-              </div>
+            <div className="role-profile-menu" ref={profileRef}>
+              <button
+                type="button"
+                className={`${rolePrefix}-user role-profile-trigger ${isProfileOpen ? "is-open" : ""}`}
+                onClick={toggleProfile}
+                aria-haspopup="menu"
+                aria-expanded={isProfileOpen}
+                aria-label="Menu profil pengguna"
+              >
+                <div className={`${rolePrefix}-user-avatar`}>
+                  {user.nama ? user.nama.charAt(0).toUpperCase() : "U"}
+                </div>
 
-              <div className="role-user-text">
-                <strong>{user.nama}</strong>
-                <span>{user.roleLabel}</span>
-              </div>
+                <div className="role-user-text">
+                  <strong>{user.nama}</strong>
+                  <span>{user.roleLabel}</span>
+                </div>
+
+                <span className="role-profile-chevron" aria-hidden="true">
+                  <Icon name="chevron-down" />
+                </span>
+              </button>
+
+              {isProfileOpen && (
+                <div className="role-profile-dropdown" role="menu">
+                  <div className="role-profile-dropdown-head">
+                    <div className={`${rolePrefix}-user-avatar`}>
+                      {user.nama ? user.nama.charAt(0).toUpperCase() : "U"}
+                    </div>
+                    <div className="role-profile-dropdown-meta">
+                      <strong>{user.nama}</strong>
+                      <span>{user.roleLabel}</span>
+                    </div>
+                  </div>
+
+                  <div className="role-profile-dropdown-divider" />
+
+                  <Link
+                    href={`/${role}/profile`}
+                    className="role-profile-dropdown-item"
+                    role="menuitem"
+                    onClick={closeProfile}
+                  >
+                    <Icon name="user" />
+                    <span>Lihat Profile</span>
+                  </Link>
+
+                  <form action={logoutAction}>
+                    <button
+                      type="submit"
+                      className="role-profile-dropdown-item is-danger"
+                      role="menuitem"
+                      onClick={closeProfile}
+                    >
+                      <Icon name="logout" />
+                      <span>Logout</span>
+                    </button>
+                  </form>
+                </div>
+              )}
             </div>
           </div>
         </header>
