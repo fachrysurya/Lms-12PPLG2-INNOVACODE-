@@ -6572,7 +6572,7 @@ table.dashboard-table tbody tr:hover {
 
   table.dashboard-table,
   .dashboard-table table {
-    min-width: 540px;
+    min-width: max-content;
     width: 100%;
   }
 
@@ -6580,14 +6580,16 @@ table.dashboard-table tbody tr:hover {
   table.dashboard-table td,
   .dashboard-table th,
   .dashboard-table td {
-    padding: 10px 10px;
+    padding: 11px 12px;
     font-size: 13px;
+    white-space: nowrap;
   }
 
-  table.dashboard-table td,
-  .dashboard-table td {
-    white-space: normal;
-    word-break: break-word;
+  table.dashboard-table td button,
+  table.dashboard-table td a,
+  .dashboard-table td button,
+  .dashboard-table td a {
+    white-space: nowrap;
   }
 }
 
