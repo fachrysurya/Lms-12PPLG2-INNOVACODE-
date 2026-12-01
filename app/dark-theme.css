@@ -1399,3 +1399,9 @@ html[data-theme="dark"] .import-soal-options li {
   background: var(--dm-surface-2);
   color: var(--dm-text-secondary);
 }
+
+@media (max-width: 560px) {
+  html[data-theme="dark"] .import-soal-controls {
+    border-top-color: var(--dm-border);
+  }
+}

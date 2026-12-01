@@ -6459,12 +6459,256 @@ button.dashboard-card {
   }
 }
 
+/* =========================================================
+   MOBILE OPTIMIZATION (ALL DEVICES <= 768px / <= 560px)
+   ========================================================= */
+
+@media (max-width: 768px) {
+  .admin-content,
+  .guru-content,
+  .siswa-content,
+  .kurikulum-content,
+  .kepsek-content {
+    min-width: 0;
+    overflow-x: hidden;
+  }
+
+  .management-page {
+    padding: 16px;
+  }
+
+  .guru-header-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .guru-kartu-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .guru-kartu h3,
+  .guru-kartu p,
+  .import-soal-question,
+  .import-soal-options li {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .import-guide-box pre {
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 11.5px;
+  }
+
+  .import-preview-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .import-filter-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+
+  .import-filter-pills button {
+    flex-shrink: 0;
+    white-space: nowrap;
+    min-height: 36px;
+  }
+
+  .import-weight-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .import-weight-control {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .import-weight-control input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .import-soal-list {
+    max-height: none;
+    overflow-y: visible;
+    padding-right: 0;
+  }
+
+  .table-wrapper,
+  .management-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 650px) {
+  .guru-toolbar input,
+  .guru-toolbar select,
+  .user-form input,
+  .user-form select,
+  .user-form textarea,
+  .import-edit-form input,
+  .import-edit-form select,
+  .import-edit-form textarea,
+  .import-save-box input,
+  .import-save-box select,
+  .import-save-box textarea {
+    font-size: 16px;
+  }
+
+  .guru-kartu-aksi {
+    flex-wrap: wrap;
+  }
+
+  .guru-kartu-aksi button {
+    flex: 1 1 auto;
+    min-height: 40px;
+    justify-content: center;
+  }
+
+  .opsi-item {
+    flex-wrap: wrap;
+  }
+
+  .opsi-item input[type="text"] {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+}
+
 @media (max-width: 560px) {
+  .admin-header,
+  .guru-header,
+  .siswa-header,
+  .kurikulum-header,
+  .kepsek-header {
+    padding: 12px 14px;
+    min-height: 62px;
+  }
+
+  .role-header-left {
+    min-width: 0;
+    flex: 1;
+    gap: 10px;
+  }
+
+  .management-page {
+    padding: 12px;
+  }
+
+  .guru-header-actions button {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .import-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .import-soal-card {
+    padding: 14px;
+  }
+
+  .import-dropzone {
+    padding: 20px 14px;
+  }
+
+  .import-dropzone-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .import-dropzone-actions button {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .import-bulk-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .import-bulk-actions button {
+    width: 100%;
+    justify-content: center;
+    min-height: 38px;
+  }
+
+  .import-soal-item {
+    padding: 14px;
+  }
+
+  .import-soal-top {
+    align-items: flex-start;
+  }
+
+  .import-soal-controls {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px dashed #e2e8f0;
+  }
+
+  .import-soal-options li {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .import-save-box {
+    padding: 14px;
+  }
+
+  .import-save-actions {
+    flex-direction: column-reverse;
+  }
+
+  .import-save-actions button {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .guru-modal-backdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .guru-modal {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .guru-modal-head {
+    padding: 14px 16px;
+  }
+
+  .guru-modal-body,
+  .import-edit-form {
+    padding: 14px 16px;
+  }
+}
+
+@media (max-width: 400px) {
   .import-summary-grid {
     grid-template-columns: 1fr;
   }
 
-  .import-soal-card {
-    padding: 16px;
+  .import-bulk-actions {
+    grid-template-columns: 1fr;
   }
 }
