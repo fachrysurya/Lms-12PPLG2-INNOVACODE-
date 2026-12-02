@@ -182,6 +182,8 @@ export async function nilaiHasilAsesmen(formData: FormData) {
 
     revalidatePath("/guru/nilai");
     revalidatePath("/siswa/asesment");
+    revalidatePath("/siswa/nilai");
+    revalidatePath("/siswa/dashboard");
 
     return {
       success: true,

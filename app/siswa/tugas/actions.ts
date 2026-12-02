@@ -243,6 +243,7 @@ export async function kumpulkanTugas(formData: FormData) {
     );
 
     revalidatePath("/siswa/tugas");
+    revalidatePath("/siswa/nilai");
     revalidatePath("/siswa/dashboard");
     revalidatePath("/guru/nilai");
 

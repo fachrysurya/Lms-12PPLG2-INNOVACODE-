@@ -45,7 +45,7 @@ export async function GET() {
       tugasId: { $in: tugasIds },
     })
       .select(
-        "tugasId jawaban catatan linkJawaban pdfUrl pdfNama dinilai createdAt updatedAt"
+        "tugasId jawaban catatan linkJawaban pdfUrl pdfNama dinilai nilai umpanBalik createdAt updatedAt"
       )
       .lean();
     const pengumpulanPerTugas = new Map(
@@ -85,7 +85,9 @@ export async function GET() {
                 linkJawaban: hasil.linkJawaban,
                 pdfUrl: hasil.pdfUrl,
                 pdfNama: hasil.pdfNama,
-                terkunci: Boolean(hasil.dinilai),
+                dinilai: Boolean(hasil.dinilai),
+                nilai: hasil.nilai,
+                umpanBalik: hasil.umpanBalik || "",
                 dikumpulkanPada: hasil.updatedAt || hasil.createdAt,
               }
             : null,

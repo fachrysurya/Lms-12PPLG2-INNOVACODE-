@@ -471,8 +471,8 @@ export default function GuruNilaiPage() {
               <h2>Penilaian Tugas</h2>
               <p>
                 Tugas berkunci jawaban langsung dinilai otomatis saat siswa
-                mengumpulkan. Nilai hanya tampil di guru dan disembunyikan dari
-                siswa.
+                mengumpulkan. Perubahan nilai dari guru otomatis tampil di
+                halaman siswa.
               </p>
             </div>
             <button
@@ -730,10 +730,10 @@ export default function GuruNilaiPage() {
         <section className="dashboard-panel nilai-section-panel">
           <div className="dashboard-panel-header">
             <div>
-              <h2>Hasil Asesmen (Khusus Guru)</h2>
+              <h2>Hasil Asesmen</h2>
               <p>
-                Nilai asesmen hanya dapat dilihat dan dikelola oleh guru. Nilai
-                ini tidak ditampilkan pada halaman Nilai siswa.
+                Nilai asesmen pilihan ganda langsung terhitung otomatis dan
+                perubahan nilai dari guru otomatis diperbarui di halaman siswa.
               </p>
             </div>
             <button
