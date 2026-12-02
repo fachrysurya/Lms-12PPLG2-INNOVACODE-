@@ -4908,8 +4908,82 @@ table.dashboard-table tbody tr:hover {
   }
 }
 /* =========================================
-   GURU — NILAI (TUGAS, ASESMEN, AKHIR)
+   GURU — NILAI (TUGAS & ASESMEN)
    ========================================= */
+
+.nilai-page .management-header {
+  margin-top: 0;
+}
+
+.nilai-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.nilai-toolbar {
+  flex-wrap: wrap;
+}
+
+.nilai-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid #e0e6ef;
+  border-radius: 10px;
+  background: #f6f9fd;
+}
+
+.nilai-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #56627a;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.nilai-tab:hover {
+  color: #172033;
+}
+
+.nilai-tab.is-active {
+  background: #ffffff;
+  color: #1261d6;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+.nilai-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #e6eefb;
+  color: #1261d6;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.nilai-section-panel {
+  margin-top: 22px;
+}
+
+.nilai-section-panel .dashboard-panel-header {
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 18px;
+}
 
 .nilai-header-aksi {
   display: flex;
@@ -4918,26 +4992,61 @@ table.dashboard-table tbody tr:hover {
   flex-wrap: wrap;
 }
 
-.nilai-final-btn {
+.nilai-refresh-btn {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 10px 16px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid #d5e1f2;
+  border-radius: 8px;
+  background: #f5f9ff;
+  color: #1261d6;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.nilai-refresh-btn:hover:not(:disabled) {
+  background: #e8f1ff;
+  border-color: #b8d1f5;
+}
+
+.nilai-refresh-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.nilai-final-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
   border: none;
   border-radius: 8px;
   background: #1e8e5a;
   color: #ffffff;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.15s ease;
 }
 
-.nilai-final-btn:hover {
+.nilai-final-btn:hover:not(:disabled) {
   background: #17734a;
 }
 
+.nilai-final-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 .nilai-final-btn.kecil {
-  padding: 7px 11px;
+  padding: 8px 12px;
   font-size: 12px;
 }
 
@@ -4946,32 +5055,239 @@ table.dashboard-table tbody tr:hover {
   height: 15px;
 }
 
-/* Tabel nilai */
-.nilai-tabel {
-  margin-top: 0;
+/* Tabel nilai (terisolasi dari .dashboard-table agar konten panjang membungkus rapi) */
+.nilai-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e5eaf1;
+  border-radius: 10px;
+  background: #ffffff;
 }
 
-.nilai-tabel table {
-  min-width: 1000px;
+.nilai-table {
+  width: 100%;
+  min-width: 920px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.nilai-table th {
+  padding: 13px 15px;
+  background: #f6f9fd;
+  color: #556275;
+  border-bottom: 1px solid #e5eaf1;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.nilai-table td {
+  padding: 16px 15px;
+  border-bottom: 1px solid #edf1f6;
+  color: #293247;
+  font-size: 13px;
+  line-height: 1.5;
+  vertical-align: top;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.nilai-table tbody tr:hover {
+  background: #fafcff;
+}
+
+.nilai-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.nilai-col-siswa {
+  width: 17%;
+}
+
+.nilai-col-info {
+  width: 22%;
+}
+
+.nilai-col-jawaban {
+  width: 33%;
+}
+
+.nilai-col-penilaian {
+  width: 28%;
+}
+
+.nilai-cell-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.nilai-siswa-nama,
+.nilai-item-judul {
+  color: #172033;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.nilai-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.nilai-meta-chip {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #f1f5fb;
+  color: #4b586e;
+  font-size: 11.5px;
+  font-weight: 600;
 }
 
 .nilai-nis {
   display: block;
-  margin-top: 3px;
-  color: #929cab;
-  font-size: 11px;
+  margin-top: 2px;
+  color: #7b8797;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* Jawaban & lampiran siswa */
+.nilai-jawaban-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nilai-jawaban-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 230px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.nilai-jawaban-item {
+  padding: 9px 11px;
+  border: 1px solid #e6ecf5;
+  border-radius: 8px;
+  background: #f9fbfe;
+}
+
+.nilai-jawaban-tanya {
+  margin: 0 0 4px;
+  color: #172033;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.nilai-jawaban-isi {
+  margin: 0;
+  color: #425066;
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.nilai-catatan-box {
+  padding: 9px 11px;
+  border-left: 3px solid #8fb8f0;
+  border-radius: 6px;
+  background: #f5f9ff;
+  color: #344258;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.nilai-catatan-box strong {
+  display: block;
+  margin-bottom: 2px;
+  color: #1261d6;
+  font-size: 11.5px;
+}
+
+.nilai-lampiran-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nilai-lampiran-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid #d5e2f5;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #1261d6;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.nilai-lampiran-btn:hover {
+  background: #eef5ff;
+  border-color: #a8c6f2;
+}
+
+.nilai-lampiran-btn .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.nilai-kosong-isi {
+  color: #8c98a9;
+  font-size: 12.5px;
+  font-style: italic;
+}
+
+/* Kolom penilaian & form */
+.nilai-status-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f7f9fc;
+  border: 1px solid #e8eef6;
+}
+
+.nilai-skor-badge {
+  color: #172033;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.nilai-skor-sub {
+  color: #667085;
+  font-size: 11.5px;
+  font-weight: 500;
 }
 
 .nilai-penilaian-form {
   display: grid;
-  min-width: 220px;
-  gap: 8px;
+  gap: 10px;
 }
 
 .nilai-penilaian-form label {
   display: grid;
-  gap: 4px;
-  color: #5f6b7a;
+  gap: 5px;
+  color: #475467;
   font-size: 12px;
   font-weight: 600;
 }
@@ -4979,18 +5295,93 @@ table.dashboard-table tbody tr:hover {
 .nilai-penilaian-form input,
 .nilai-penilaian-form textarea {
   width: 100%;
+  box-sizing: border-box;
   padding: 8px 10px;
   border: 1px solid #d9e1ec;
-  border-radius: 6px;
+  border-radius: 7px;
+  background: #ffffff;
   color: #172033;
   font-size: 13px;
+  outline: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.nilai-penilaian-form input:focus,
+.nilai-penilaian-form textarea:focus {
+  border-color: #1261d6;
+  box-shadow: 0 0 0 3px rgba(18, 97, 214, 0.1);
 }
 
 .nilai-penilaian-form textarea {
   resize: vertical;
+  min-height: 58px;
 }
 
-/* Kolom nilai tugas & asesmen diberi latar agar terlihat terpisah */
+.nilai-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.nilai-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border: none;
+  border-radius: 8px;
+  background: #1261d6;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.nilai-submit-btn:hover:not(:disabled) {
+  background: #0d4faf;
+}
+
+.nilai-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.nilai-submit-btn .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.nilai-empty-state {
+  padding: 36px 20px;
+  border: 1px dashed #d8e2ef;
+  border-radius: 10px;
+  background: #fafcff;
+  text-align: center;
+  color: #667085;
+  font-size: 13.5px;
+}
+
+/* Modal detail jawaban */
+.nilai-detail-section {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.nilai-detail-section h4 {
+  margin: 0;
+  color: #172033;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+/* Predikat & utilitas lama tetap didukung */
 .nilai-kolom-terpisah {
   background: #f6f9fd;
   font-weight: 600;
@@ -5007,7 +5398,6 @@ table.dashboard-table tbody tr:hover {
   color: #b6bfcc;
 }
 
-/* Predikat */
 .nilai-predikat {
   display: inline-flex;
   align-items: center;
@@ -5044,7 +5434,6 @@ table.dashboard-table tbody tr:hover {
   color: #7b8797;
 }
 
-/* Info pada form saat semester sudah difinalisasi */
 .nilai-info-final {
   padding: 12px 14px;
   border: 1px solid #cfe0f7;
@@ -5055,13 +5444,45 @@ table.dashboard-table tbody tr:hover {
   line-height: 1.6;
 }
 
+@media (max-width: 1100px) {
+  .nilai-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .nilai-tabs {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .nilai-tab {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .nilai-toolbar select {
+    width: 100%;
+  }
+
+  .nilai-section-panel {
+    padding: 16px;
+  }
+}
+
 @media (max-width: 650px) {
+  .nilai-stats {
+    grid-template-columns: 1fr;
+  }
+
   .nilai-header-aksi {
     width: 100%;
   }
 
   .nilai-final-btn,
-  .nilai-header-aksi .add-button {
+  .nilai-submit-btn,
+  .nilai-header-aksi .add-button,
+  .nilai-refresh-btn {
     flex: 1;
     justify-content: center;
   }
