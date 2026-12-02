@@ -14,6 +14,7 @@ type NilaiTugas = {
 type NilaiResponse = {
   success: boolean;
   message?: string;
+  hiddenForStudents?: boolean;
   nilai?: NilaiTugas[];
 };
 
@@ -30,6 +31,7 @@ export default function NilaiSiswaPage() {
   const [nilai, setNilai] = useState<NilaiTugas[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -46,6 +48,7 @@ export default function NilaiSiswaPage() {
         }
         if (!controller.signal.aborted) {
           setNilai(Array.isArray(data.nilai) ? data.nilai : []);
+          setInfo(data.message || "");
           setError("");
         }
       })
@@ -91,6 +94,12 @@ export default function NilaiSiswaPage() {
         </div>
       )}
 
+      {!error && info && (
+        <div className="management-message" role="status">
+          <span>{info}</span>
+        </div>
+      )}
+
       <div className="dashboard-panel">
         <div className="dashboard-table">
           <table>
@@ -116,7 +125,8 @@ export default function NilaiSiswaPage() {
               ) : nilai.length === 0 ? (
                 <tr>
                   <td colSpan={6}>
-                    Belum ada nilai tugas yang diberikan oleh guru.
+                    {info ||
+                      "Nilai tugas dan asesmen dikelola khusus oleh guru."}
                   </td>
                 </tr>
               ) : (

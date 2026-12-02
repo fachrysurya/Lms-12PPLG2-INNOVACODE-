@@ -101,7 +101,7 @@ export async function kumpulkanTugas(formData: FormData) {
     if (pengumpulanSebelumnya?.dinilai) {
       return {
         success: false,
-        message: "Tugas ini sudah dinilai dan tidak dapat diubah lagi.",
+        message: "Tugas ini sudah dikumpulkan dan tidak dapat diubah lagi.",
       };
     }
 
@@ -186,10 +186,10 @@ export async function kumpulkanTugas(formData: FormData) {
       };
     }
 
-    // Nilai otomatis dari soal isian (bila ada).
+    // Nilai otomatis dari soal isian (bila memiliki kunci jawaban).
     const jawaban: IJawabanSiswa[] = soal.map((item, index) => {
       const input = jawabanInput[index];
-      const teks = input?.jawaban || "";
+      const teks = (input?.jawaban || "").trim();
       const kunci = (item.kunciJawaban || "").trim();
 
       return {
@@ -197,7 +197,7 @@ export async function kumpulkanTugas(formData: FormData) {
         jawaban: teks,
         benar:
           kunci.length > 0 &&
-          teks.toLowerCase() === kunci.toLowerCase(),
+          teks.toLocaleLowerCase("id-ID") === kunci.toLocaleLowerCase("id-ID"),
       };
     });
 
@@ -206,44 +206,49 @@ export async function kumpulkanTugas(formData: FormData) {
     ).length;
 
     const totalBenar = jawaban.filter((item) => item.benar).length;
+    const bisaNilaiOtomatis = totalKunci > 0;
 
-    const nilai =
-      totalKunci > 0
-        ? Math.round((totalBenar / totalKunci) * 100)
-        : 0;
+    const nilai = bisaNilaiOtomatis
+      ? Math.round((totalBenar / totalKunci) * 100)
+      : 0;
+
+    const updatePayload: Record<string, unknown> = {
+      tugasId,
+      siswaId: identitas.siswaId,
+      namaSiswa: identitas.nama,
+      kelas: tugas.kelas || identitas.kelas,
+      mataPelajaran: tugas.mataPelajaran,
+      jawaban,
+      catatan,
+      linkJawaban: linkJawaban || undefined,
+      pdfUrl: pdfUrl || pengumpulanSebelumnya?.pdfUrl,
+      pdfNama: pdfUrl
+        ? pdfNama || undefined
+        : pengumpulanSebelumnya?.pdfNama,
+      dinilai: bisaNilaiOtomatis,
+      nilai,
+      umpanBalik: "",
+    };
+
+    if (bisaNilaiOtomatis) {
+      updatePayload.metodePenilaian = "otomatis";
+    } else {
+      updatePayload.$unset = { metodePenilaian: "" };
+    }
 
     await PengumpulanTugas.findOneAndUpdate(
       { tugasId, siswaId: identitas.siswaId },
-      {
-        tugasId,
-        siswaId: identitas.siswaId,
-        namaSiswa: identitas.nama,
-        kelas: tugas.kelas || identitas.kelas,
-        mataPelajaran: tugas.mataPelajaran,
-        jawaban,
-        catatan,
-        linkJawaban: linkJawaban || undefined,
-        pdfUrl: pdfUrl || pengumpulanSebelumnya?.pdfUrl,
-        pdfNama: pdfUrl
-          ? pdfNama || undefined
-          : pengumpulanSebelumnya?.pdfNama,
-        dinilai: false,
-        nilai,
-        umpanBalik: "",
-        $unset: {
-          metodePenilaian: "",
-        },
-      },
+      updatePayload,
       { new: true, upsert: true, setDefaultsOnInsert: true }
     );
 
     revalidatePath("/siswa/tugas");
     revalidatePath("/siswa/dashboard");
+    revalidatePath("/guru/nilai");
 
     return {
       success: true,
       message: "Tugas berhasil dikumpulkan.",
-      nilai,
     };
   } catch (error) {
     console.error("KUMPULKAN TUGAS ERROR:", error);

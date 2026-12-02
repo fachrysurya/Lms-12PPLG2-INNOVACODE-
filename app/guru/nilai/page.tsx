@@ -470,8 +470,9 @@ export default function GuruNilaiPage() {
             <div>
               <h2>Penilaian Tugas</h2>
               <p>
-                Periksa jawaban, catatan, tautan, atau berkas PDF siswa untuk
-                memberikan nilai tugas.
+                Tugas berkunci jawaban langsung dinilai otomatis saat siswa
+                mengumpulkan. Nilai hanya tampil di guru dan disembunyikan dari
+                siswa.
               </p>
             </div>
             <button

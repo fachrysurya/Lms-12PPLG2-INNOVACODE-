@@ -6752,12 +6752,42 @@ table.dashboard-table tbody tr:hover {
 .import-soal-options li {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 7px 10px;
   border-radius: 8px;
   background: #f6f9fd;
   color: #344054;
   font-size: 13px;
+  transition: background 0.15s ease;
+}
+
+.import-soal-options li:hover {
+  background: #eef4fc;
+}
+
+.import-option-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.import-opt-set {
+  opacity: 0;
+  color: #1261d6;
+  font-weight: 600;
+  transition: opacity 0.15s ease;
+}
+
+.import-soal-options li:hover .import-opt-set,
+.import-option-btn:focus-visible .import-opt-set {
+  opacity: 1;
 }
 
 .import-soal-options li.is-correct {

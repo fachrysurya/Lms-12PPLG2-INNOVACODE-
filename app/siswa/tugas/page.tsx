@@ -17,9 +17,7 @@ type Pengumpulan = {
   linkJawaban?: string;
   pdfUrl?: string;
   pdfNama?: string;
-  dinilai: boolean;
-  nilai: number;
-  umpanBalik: string;
+  terkunci?: boolean;
   dikumpulkanPada?: string;
 };
 
@@ -437,12 +435,6 @@ export default function TugasSiswaPage() {
                       ? ` · ${formatTanggal(selected.pengumpulan.dikumpulkanPada)}`
                       : ""}
                   </strong>
-                  {selected.pengumpulan.dinilai && (
-                    <span>Nilai: {selected.pengumpulan.nilai}</span>
-                  )}
-                  {selected.pengumpulan.umpanBalik && (
-                    <p>Umpan balik guru: {selected.pengumpulan.umpanBalik}</p>
-                  )}
                 </div>
               )}
 
@@ -458,9 +450,9 @@ export default function TugasSiswaPage() {
                 </p>
               )}
 
-              {selected.pengumpulan?.dinilai ? (
+              {selected.pengumpulan?.terkunci ? (
                 <p className="siswa-tugas-closed-note">
-                  Tugas sudah dinilai guru dan pengumpulan tidak dapat diubah.
+                  Tugas sudah dikumpulkan dan dikunci.
                 </p>
               ) : sudahLewat(selected.tenggat) ? (
                 <p className="siswa-tugas-closed-note">

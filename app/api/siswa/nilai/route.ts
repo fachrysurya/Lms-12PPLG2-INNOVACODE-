@@ -1,8 +1,5 @@
 import { NextResponse } from "next/server";
 import { getSession } from "../../../../lib/auth";
-import { connectDB } from "../../../../lib/mongodb";
-import PengumpulanTugas from "../../../../models/Pengumpulan";
-import Tugas from "../../../../models/Tugas";
 import { getSiswaIdentity } from "../../../actions/siswaIdentity";
 
 export const dynamic = "force-dynamic";
@@ -21,8 +18,6 @@ export async function GET() {
       );
     }
 
-    await connectDB();
-
     const identitas = await getSiswaIdentity();
 
     if (!identitas) {
@@ -35,32 +30,12 @@ export async function GET() {
       );
     }
 
-    const pengumpulan = await PengumpulanTugas.find({
-      siswaId: identitas.siswaId,
-      dinilai: true,
-    })
-      .sort({ updatedAt: -1, createdAt: -1 })
-      .select("tugasId mataPelajaran nilai umpanBalik updatedAt createdAt")
-      .lean();
-
-    const tugasIds = [...new Set(pengumpulan.map((item) => item.tugasId))];
-    const tugas = await Tugas.find({ _id: { $in: tugasIds } })
-      .select("judul")
-      .lean();
-    const tugasPerId = new Map(
-      tugas.map((item) => [item._id.toString(), item.judul])
-    );
-
     return NextResponse.json({
       success: true,
-      nilai: pengumpulan.map((item) => ({
-        tugasId: item.tugasId,
-        judulTugas: tugasPerId.get(item.tugasId) || "Tugas tidak tersedia",
-        mataPelajaran: item.mataPelajaran,
-        nilai: item.nilai,
-        umpanBalik: item.umpanBalik,
-        dinilaiPada: item.updatedAt || item.createdAt,
-      })),
+      hiddenForStudents: true,
+      message:
+        "Nilai tugas dan asesmen hanya dapat dilihat oleh guru dan tidak ditampilkan pada halaman siswa.",
+      nilai: [],
     });
   } catch (error) {
     console.error("GET NILAI SISWA ERROR:", error);
@@ -68,7 +43,7 @@ export async function GET() {
     return NextResponse.json(
       {
         success: false,
-        message: "Gagal mengambil data nilai tugas.",
+        message: "Gagal mengambil data nilai.",
       },
       { status: 500 }
     );

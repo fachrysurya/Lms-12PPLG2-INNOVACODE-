@@ -184,8 +184,9 @@ export default function ImportSoalPanel({
       }
 
       if (parsedSoal.length > 0) {
+        const withKeys = parsedSoal.filter((s) => !s.missingKey).length;
         setInfoMsg(
-          `Berhasil membaca ${parsedSoal.length} soal dari ${file.name}. Silakan periksa preview sebelum disimpan.`
+          `Berhasil membaca ${parsedSoal.length} soal (${withKeys} kunci jawaban terdeteksi otomatis) dari ${file.name}. Silakan periksa preview sebelum disimpan.`
         );
       } else {
         setErrorMsg(
@@ -250,6 +251,21 @@ export default function ImportSoalPanel({
         ? {
             ...item,
             bobot: Number.isFinite(numeric) ? numeric : 0,
+          }
+        : item
+    );
+    applyRevalidation(updated);
+  }
+
+  function handleQuickSelectKey(id: string, optionIndex: number) {
+    const letter = String.fromCharCode(65 + optionIndex);
+    const updated = soalList.map((item) =>
+      item.id === id
+        ? {
+            ...item,
+            jawabanBenar: optionIndex,
+            kunciJawaban: letter,
+            kunciRaw: letter,
           }
         : item
     );
@@ -548,6 +564,12 @@ E. Pilihan E
 Kunci Jawaban: B
 Bobot: 2
 Pembahasan: Penjelasan jawaban...`}</pre>
+            <small>
+              Untuk file Word (DOCX), kunci juga terbaca otomatis jika opsi
+              benar ditebalkan/digarisbawahi, ditandai <code>*</code> /{" "}
+              <code>(Benar)</code>, atau diletakkan di bagian{" "}
+              <code>KUNCI JAWABAN</code> pada akhir dokumen.
+            </small>
           </div>
 
           <div>
@@ -829,13 +851,24 @@ K>: B`}</pre>
                               item.jawabanBenar === oi ? "is-correct" : ""
                             }
                           >
-                            <span className="import-opt-letter">
-                              {String.fromCharCode(65 + oi)}
-                            </span>
-                            <span>{opt}</span>
-                            {item.jawabanBenar === oi && (
-                              <small>Kunci Benar</small>
-                            )}
+                            <button
+                              type="button"
+                              className="import-option-btn"
+                              onClick={() => handleQuickSelectKey(item.id, oi)}
+                              title="Klik untuk menjadikan opsi ini sebagai kunci jawaban"
+                            >
+                              <span className="import-opt-letter">
+                                {String.fromCharCode(65 + oi)}
+                              </span>
+                              <span>{opt}</span>
+                              {item.jawabanBenar === oi ? (
+                                <small>Kunci Benar</small>
+                              ) : (
+                                <small className="import-opt-set">
+                                  Jadikan Kunci
+                                </small>
+                              )}
+                            </button>
                           </li>
                         ))}
                       </ul>
