@@ -3,6 +3,10 @@
 import { useEffect, useState } from "react";
 
 import Icon from "../../components/Icon";
+import {
+  getEmailPlaceholderByRole,
+  validateEmailByRole,
+} from "../../../lib/emailValidation";
 
 import {
   createUser,
@@ -60,6 +64,8 @@ export default function ManajemenUserPage() {
   const [selectedJurusan, setSelectedJurusan] = useState("");
   const [selectedTingkat, setSelectedTingkat] = useState("");
   const [selectedKelasId, setSelectedKelasId] = useState("");
+  const [emailValue, setEmailValue] = useState("");
+  const [emailError, setEmailError] = useState("");
 
   const [message, setMessage] = useState("");
 
@@ -118,6 +124,8 @@ export default function ManajemenUserPage() {
     setSelectedJurusan("");
     setSelectedTingkat("");
     setSelectedKelasId("");
+    setEmailValue("");
+    setEmailError("");
     setShowForm(true);
     setMessage("");
   }
@@ -133,6 +141,11 @@ export default function ManajemenUserPage() {
     );
     setSelectedTingkat(kelasUser?.tingkat || "");
     setSelectedKelasId(kelasUser?._id || "");
+    const initialEmail = user.email || "";
+    setEmailValue(initialEmail);
+    setEmailError(
+      initialEmail ? validateEmailByRole(initialEmail, user.role) || "" : ""
+    );
     setShowForm(true);
     setMessage("");
   }
@@ -141,6 +154,13 @@ export default function ManajemenUserPage() {
     event: React.FormEvent<HTMLFormElement>
   ) {
     event.preventDefault();
+
+    const clientEmailError = validateEmailByRole(emailValue, selectedRole);
+    if (clientEmailError) {
+      setEmailError(clientEmailError);
+      return;
+    }
+    setEmailError("");
 
     // Simpan referensi form dulu. Setelah `await`, event.currentTarget
     // bisa menjadi null sehingga .reset() melempar error.
@@ -153,9 +173,15 @@ export default function ManajemenUserPage() {
 
     setMessage(result.message);
 
+    if (!result.success && result.message.toLowerCase().includes("email")) {
+      setEmailError(result.message);
+    }
+
     if (result.success) {
       setShowForm(false);
       setEditingUser(null);
+      setEmailValue("");
+      setEmailError("");
       form.reset();
 
       setLoading(true);
@@ -348,20 +374,35 @@ export default function ManajemenUserPage() {
             </div>
 
             <div className="form-group">
-              <label>Email</label>
+              <label htmlFor="user-email">Email</label>
 
               <input
+                id="user-email"
                 type="email"
                 name="email"
-                defaultValue={
-                  editingUser?.email || ""
-                }
-                placeholder="Masukkan email"
-                required={
-                  selectedRole === "guru" ||
-                  selectedRole === "kurikulum"
-                }
+                value={emailValue}
+                onChange={(event) => {
+                  const val = event.target.value;
+                  setEmailValue(val);
+                  setEmailError(validateEmailByRole(val, selectedRole) || "");
+                }}
+                placeholder={getEmailPlaceholderByRole(selectedRole)}
+                className={emailError ? "input-invalid" : undefined}
+                aria-invalid={Boolean(emailError)}
+                required
               />
+
+              {emailError ? (
+                <small className="field-error-text" role="alert">
+                  {emailError}
+                </small>
+              ) : (
+                <small className="field-hint-text">
+                  {selectedRole === "siswa"
+                    ? "Wajib menggunakan domain @gmail.com."
+                    : "Wajib menggunakan domain @gmail.com atau @citranegara.sch.id."}
+                </small>
+              )}
             </div>
 
             {selectedRole === "siswa" && (
@@ -404,6 +445,9 @@ export default function ManajemenUserPage() {
                 onChange={(event) => {
                   const role = event.target.value as User["role"];
                   setSelectedRole(role);
+                  if (emailValue.trim()) {
+                    setEmailError(validateEmailByRole(emailValue, role) || "");
+                  }
                   if (role !== "siswa") {
                     setSelectedJurusan("");
                     setSelectedTingkat("");

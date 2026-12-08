@@ -1578,3 +1578,17 @@ html[data-theme="dark"] .login-alert-success {
   border-color: rgba(52, 211, 153, 0.35);
   color: var(--dm-success-text);
 }
+
+html[data-theme="dark"] .field-error-text {
+  color: #f87171;
+}
+
+html[data-theme="dark"] .field-hint-text {
+  color: var(--dm-text-muted);
+}
+
+html[data-theme="dark"] .user-form input.input-invalid,
+html[data-theme="dark"] .form-group input.input-invalid {
+  border-color: #f87171 !important;
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.18);
+}

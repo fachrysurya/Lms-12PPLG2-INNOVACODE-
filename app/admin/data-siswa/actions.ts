@@ -1,6 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import {
+  normalizeEmail,
+  validateEmailByRole,
+} from "../../../lib/emailValidation";
 import { connectDB } from "../../../lib/mongodb";
 import Kelas from "../../../models/Kelas";
 import Siswa from "../../../models/Siswa";
@@ -35,15 +39,19 @@ export async function createSiswa(formData: FormData) {
     const tingkat = String(formData.get("tingkat") || "").trim();
     const kelasId = String(formData.get("kelasId") || "").trim();
 
-    const email = String(
-      formData.get("email") || ""
-    )
-      .trim()
-      .toLowerCase();
+    const email = normalizeEmail(String(formData.get("email") || ""));
 
     const noTelepon = String(
       formData.get("noTelepon") || ""
     ).trim();
+
+    const emailError = validateEmailByRole(email, "siswa");
+    if (emailError) {
+      return {
+        success: false,
+        message: emailError,
+      };
+    }
 
     if (!nama || !nis || !jenisKelamin || !jurusan || !tingkat || !kelasId) {
       return {
@@ -81,13 +89,21 @@ export async function createSiswa(formData: FormData) {
       };
     }
 
+    const existingEmail = await Siswa.findOne({ email });
+    if (existingEmail) {
+      return {
+        success: false,
+        message: "Email sudah digunakan oleh akun lain.",
+      };
+    }
+
     await Siswa.create({
       nama,
       nis,
       jenisKelamin,
       jurusan,
       kelas: kelas.namaKelas,
-      email: email || undefined,
+      email,
       noTelepon,
       aktif: true,
     });
@@ -133,15 +149,19 @@ export async function updateSiswa(formData: FormData) {
     const tingkat = String(formData.get("tingkat") || "").trim();
     const kelasId = String(formData.get("kelasId") || "").trim();
 
-    const email = String(
-      formData.get("email") || ""
-    )
-      .trim()
-      .toLowerCase();
+    const email = normalizeEmail(String(formData.get("email") || ""));
 
     const noTelepon = String(
       formData.get("noTelepon") || ""
     ).trim();
+
+    const emailError = validateEmailByRole(email, "siswa");
+    if (emailError) {
+      return {
+        success: false,
+        message: emailError,
+      };
+    }
 
     if (
       !id ||
@@ -190,13 +210,24 @@ export async function updateSiswa(formData: FormData) {
       };
     }
 
+    const existingEmail = await Siswa.findOne({
+      email,
+      _id: { $ne: id },
+    });
+    if (existingEmail) {
+      return {
+        success: false,
+        message: "Email sudah digunakan oleh akun lain.",
+      };
+    }
+
     const updateData: SiswaData = {
       nama,
       nis,
       jenisKelamin,
       jurusan,
       kelas: kelas.namaKelas,
-      email: email || undefined,
+      email,
       noTelepon,
     };
 

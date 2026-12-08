@@ -2,6 +2,10 @@
 
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
+import {
+  normalizeEmail,
+  validateEmailByRole,
+} from "../../../lib/emailValidation";
 import { connectDB } from "../../../lib/mongodb";
 import Kelas from "../../../models/Kelas";
 import User from "../../../models/User";
@@ -31,15 +35,13 @@ function loginIdentifierError(
   nisn: string,
   nip: string
 ): string | null {
-  if (role === "siswa" && !/^\d{10}$/.test(nisn)) {
-    return "NISN siswa harus terdiri dari 10 angka.";
+  const emailError = validateEmailByRole(email, role);
+  if (emailError) {
+    return emailError;
   }
 
-  if (
-    (role === "guru" || role === "kurikulum") &&
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-  ) {
-    return "Email yang valid wajib diisi untuk role guru dan kurikulum.";
+  if (role === "siswa" && !/^\d{10}$/.test(nisn)) {
+    return "NISN siswa harus terdiri dari 10 angka.";
   }
 
   if (role === "kepala-sekolah" && !nip) {
@@ -47,6 +49,13 @@ function loginIdentifierError(
   }
 
   return null;
+}
+
+async function findDuplicateEmail(email: string, excludeId?: string) {
+  return User.findOne({
+    email,
+    ...(excludeId ? { _id: { $ne: excludeId } } : {}),
+  });
 }
 
 async function findDuplicateLoginIdentifier(
@@ -86,7 +95,6 @@ export async function createUser(formData: FormData) {
     const nama = String(formData.get("nama") || "").trim();
     const username = String(formData.get("username") || "").trim();
     const password = String(formData.get("password") || "");
-    const email = String(formData.get("email") || "").trim().toLowerCase();
     const nisn = String(formData.get("nisn") || "").trim();
     const nip = String(formData.get("nip") || "").trim();
     const roleValue = String(formData.get("role") || "");
@@ -101,6 +109,8 @@ export async function createUser(formData: FormData) {
       };
     }
     const role = roleValue;
+
+    const email = normalizeEmail(String(formData.get("email") || ""));
 
     const identifierError = loginIdentifierError(role, email, nisn, nip);
     if (identifierError) {
@@ -128,6 +138,15 @@ export async function createUser(formData: FormData) {
       };
     }
 
+    const existingEmail = await findDuplicateEmail(email);
+
+    if (existingEmail) {
+      return {
+        success: false,
+        message: "Email sudah digunakan oleh akun lain.",
+      };
+    }
+
     const duplicateIdentifier = await findDuplicateLoginIdentifier(
       role,
       email,
@@ -148,7 +167,7 @@ export async function createUser(formData: FormData) {
       nama,
       username,
       password: hashedPassword,
-      email: email || undefined,
+      email,
       nisn: role === "siswa" ? nisn : undefined,
       nip: role === "kepala-sekolah" ? nip : undefined,
       role,
@@ -184,7 +203,6 @@ export async function updateUser(formData: FormData) {
     const nama = String(formData.get("nama") || "").trim();
     const username = String(formData.get("username") || "").trim();
     const password = String(formData.get("password") || "");
-    const email = String(formData.get("email") || "").trim().toLowerCase();
     const nisn = String(formData.get("nisn") || "").trim();
     const nip = String(formData.get("nip") || "").trim();
     const roleValue = String(formData.get("role") || "");
@@ -200,6 +218,18 @@ export async function updateUser(formData: FormData) {
     }
     const role = roleValue;
 
+    const existingAccount = await User.findById(id).select("email");
+    if (!existingAccount) {
+      return {
+        success: false,
+        message: "User tidak ditemukan.",
+      };
+    }
+
+    const email = formData.has("email")
+      ? normalizeEmail(String(formData.get("email") || ""))
+      : normalizeEmail(existingAccount.email || "");
+
     const identifierError = loginIdentifierError(role, email, nisn, nip);
     if (identifierError) {
       return { success: false, message: identifierError };
@@ -214,6 +244,15 @@ export async function updateUser(formData: FormData) {
       return {
         success: false,
         message: "Pilih kelas yang sesuai dengan jurusan dan tingkat.",
+      };
+    }
+
+    const duplicateEmail = await findDuplicateEmail(email, id);
+
+    if (duplicateEmail) {
+      return {
+        success: false,
+        message: "Email sudah digunakan oleh akun lain.",
       };
     }
 
@@ -247,7 +286,7 @@ export async function updateUser(formData: FormData) {
     const updateData: {
       nama: string;
       username: string;
-      email?: string;
+      email: string;
       nisn?: string;
       nip?: string;
       role: UserRole;
@@ -255,7 +294,7 @@ export async function updateUser(formData: FormData) {
     } = {
       nama,
       username,
-      email: email || undefined,
+      email,
       role,
       ...(role === "siswa" && { nisn }),
       ...(role === "kepala-sekolah" && { nip }),

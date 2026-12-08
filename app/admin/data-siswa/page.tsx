@@ -3,6 +3,10 @@
 import { useEffect, useState } from "react";
 
 import Icon from "../../components/Icon";
+import {
+  getEmailPlaceholderByRole,
+  validateEmailByRole,
+} from "../../../lib/emailValidation";
 
 import {
   createSiswa,
@@ -46,6 +50,8 @@ export default function DataSiswaPage() {
   const [selectedJurusan, setSelectedJurusan] = useState("");
   const [selectedTingkat, setSelectedTingkat] = useState("");
   const [selectedKelasId, setSelectedKelasId] = useState("");
+  const [emailValue, setEmailValue] = useState("");
+  const [emailError, setEmailError] = useState("");
 
   const [message, setMessage] = useState("");
 
@@ -114,6 +120,8 @@ export default function DataSiswaPage() {
     setSelectedJurusan("");
     setSelectedTingkat("");
     setSelectedKelasId("");
+    setEmailValue("");
+    setEmailError("");
     setShowForm(true);
     setMessage("");
   }
@@ -128,6 +136,11 @@ export default function DataSiswaPage() {
     setSelectedJurusan(item.jurusan || kelasSiswa?.jurusan || "");
     setSelectedTingkat(kelasSiswa?.tingkat || "");
     setSelectedKelasId(kelasSiswa?._id || "");
+    const initialEmail = item.email || "";
+    setEmailValue(initialEmail);
+    setEmailError(
+      initialEmail ? validateEmailByRole(initialEmail, "siswa") || "" : ""
+    );
     setShowForm(true);
     setMessage("");
   }
@@ -136,6 +149,13 @@ export default function DataSiswaPage() {
     event: React.FormEvent<HTMLFormElement>
   ) {
     event.preventDefault();
+
+    const clientEmailError = validateEmailByRole(emailValue, "siswa");
+    if (clientEmailError) {
+      setEmailError(clientEmailError);
+      return;
+    }
+    setEmailError("");
 
     // Simpan referensi form dulu. Setelah `await`, event.currentTarget
     // bisa menjadi null sehingga .reset() melempar error.
@@ -148,12 +168,18 @@ export default function DataSiswaPage() {
 
     setMessage(result.message);
 
+    if (!result.success && result.message.toLowerCase().includes("email")) {
+      setEmailError(result.message);
+    }
+
     if (result.success) {
       setShowForm(false);
       setEditingSiswa(null);
       setSelectedJurusan("");
       setSelectedTingkat("");
       setSelectedKelasId("");
+      setEmailValue("");
+      setEmailError("");
 
       form.reset();
 
@@ -439,16 +465,33 @@ export default function DataSiswaPage() {
             </div>
 
             <div className="form-group">
-              <label>Email</label>
+              <label htmlFor="siswa-email">Email</label>
 
               <input
+                id="siswa-email"
                 type="email"
                 name="email"
-                defaultValue={
-                  editingSiswa?.email || ""
-                }
-                placeholder="siswa@educlass.com"
+                value={emailValue}
+                onChange={(event) => {
+                  const val = event.target.value;
+                  setEmailValue(val);
+                  setEmailError(validateEmailByRole(val, "siswa") || "");
+                }}
+                placeholder={getEmailPlaceholderByRole("siswa")}
+                className={emailError ? "input-invalid" : undefined}
+                aria-invalid={Boolean(emailError)}
+                required
               />
+
+              {emailError ? (
+                <small className="field-error-text" role="alert">
+                  {emailError}
+                </small>
+              ) : (
+                <small className="field-hint-text">
+                  Siswa hanya diperbolehkan menggunakan email @gmail.com.
+                </small>
+              )}
             </div>
 
             <div className="form-group">

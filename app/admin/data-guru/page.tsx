@@ -3,6 +3,10 @@
 import { useEffect, useState } from "react";
 
 import Icon from "../../components/Icon";
+import {
+  getEmailPlaceholderByRole,
+  validateEmailByRole,
+} from "../../../lib/emailValidation";
 
 import {
   createGuru,
@@ -28,6 +32,8 @@ export default function DataGuruPage() {
 
   const [editingGuru, setEditingGuru] =
     useState<Guru | null>(null);
+  const [emailValue, setEmailValue] = useState("");
+  const [emailError, setEmailError] = useState("");
 
   const [message, setMessage] = useState("");
 
@@ -67,12 +73,19 @@ export default function DataGuruPage() {
 
   function openCreateForm() {
     setEditingGuru(null);
+    setEmailValue("");
+    setEmailError("");
     setShowForm(true);
     setMessage("");
   }
 
   function openEditForm(item: Guru) {
     setEditingGuru(item);
+    const initialEmail = item.email || "";
+    setEmailValue(initialEmail);
+    setEmailError(
+      initialEmail ? validateEmailByRole(initialEmail, "guru") || "" : ""
+    );
     setShowForm(true);
     setMessage("");
   }
@@ -81,6 +94,13 @@ export default function DataGuruPage() {
     event: React.FormEvent<HTMLFormElement>
   ) {
     event.preventDefault();
+
+    const clientEmailError = validateEmailByRole(emailValue, "guru");
+    if (clientEmailError) {
+      setEmailError(clientEmailError);
+      return;
+    }
+    setEmailError("");
 
     // Simpan referensi form dulu. Setelah `await`, event.currentTarget
     // bisa menjadi null sehingga .reset() melempar error.
@@ -93,9 +113,15 @@ export default function DataGuruPage() {
 
     setMessage(result.message);
 
+    if (!result.success && result.message.toLowerCase().includes("email")) {
+      setEmailError(result.message);
+    }
+
     if (result.success) {
       setShowForm(false);
       setEditingGuru(null);
+      setEmailValue("");
+      setEmailError("");
 
       form.reset();
 
@@ -279,17 +305,33 @@ export default function DataGuruPage() {
             </div>
 
             <div className="form-group">
-              <label>Email</label>
+              <label htmlFor="guru-email">Email</label>
 
               <input
+                id="guru-email"
                 type="email"
                 name="email"
-                defaultValue={
-                  editingGuru?.email || ""
-                }
-                placeholder="guru@educlass.com"
+                value={emailValue}
+                onChange={(event) => {
+                  const val = event.target.value;
+                  setEmailValue(val);
+                  setEmailError(validateEmailByRole(val, "guru") || "");
+                }}
+                placeholder={getEmailPlaceholderByRole("guru")}
+                className={emailError ? "input-invalid" : undefined}
+                aria-invalid={Boolean(emailError)}
                 required
               />
+
+              {emailError ? (
+                <small className="field-error-text" role="alert">
+                  {emailError}
+                </small>
+              ) : (
+                <small className="field-hint-text">
+                  Wajib menggunakan domain @gmail.com atau @citranegara.sch.id.
+                </small>
+              )}
             </div>
 
             <div className="form-group">

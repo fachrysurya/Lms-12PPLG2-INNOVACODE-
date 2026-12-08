@@ -1,6 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import {
+  normalizeEmail,
+  validateEmailByRole,
+} from "../../../lib/emailValidation";
 import { connectDB } from "../../../lib/mongodb";
 import Guru from "../../../models/Guru";
 
@@ -24,11 +28,7 @@ export async function createGuru(formData: FormData) {
       formData.get("nip") || ""
     ).trim();
 
-    const email = String(
-      formData.get("email") || ""
-    )
-      .trim()
-      .toLowerCase();
+    const email = normalizeEmail(String(formData.get("email") || ""));
 
     const noTelepon = String(
       formData.get("noTelepon") || ""
@@ -38,10 +38,17 @@ export async function createGuru(formData: FormData) {
       formData.get("mataPelajaran") || ""
     ).trim();
 
+    const emailError = validateEmailByRole(email, "guru");
+    if (emailError) {
+      return {
+        success: false,
+        message: emailError,
+      };
+    }
+
     if (
       !nama ||
       !nip ||
-      !email ||
       !noTelepon ||
       !mataPelajaran
     ) {
@@ -51,14 +58,19 @@ export async function createGuru(formData: FormData) {
       };
     }
 
-    const existingGuru = await Guru.findOne({
-      $or: [{ nip }, { email }],
-    });
-
-    if (existingGuru) {
+    const existingNip = await Guru.findOne({ nip });
+    if (existingNip) {
       return {
         success: false,
-        message: "NIP atau email guru sudah digunakan.",
+        message: "NIP guru sudah digunakan.",
+      };
+    }
+
+    const existingEmail = await Guru.findOne({ email });
+    if (existingEmail) {
+      return {
+        success: false,
+        message: "Email sudah digunakan oleh akun lain.",
       };
     }
 
@@ -103,11 +115,7 @@ export async function updateGuru(formData: FormData) {
       formData.get("nip") || ""
     ).trim();
 
-    const email = String(
-      formData.get("email") || ""
-    )
-      .trim()
-      .toLowerCase();
+    const email = normalizeEmail(String(formData.get("email") || ""));
 
     const noTelepon = String(
       formData.get("noTelepon") || ""
@@ -117,11 +125,18 @@ export async function updateGuru(formData: FormData) {
       formData.get("mataPelajaran") || ""
     ).trim();
 
+    const emailError = validateEmailByRole(email, "guru");
+    if (emailError) {
+      return {
+        success: false,
+        message: emailError,
+      };
+    }
+
     if (
       !id ||
       !nama ||
       !nip ||
-      !email ||
       !noTelepon ||
       !mataPelajaran
     ) {
@@ -131,15 +146,25 @@ export async function updateGuru(formData: FormData) {
       };
     }
 
-    const existingGuru = await Guru.findOne({
-      $or: [{ nip }, { email }],
+    const existingNip = await Guru.findOne({
+      nip,
       _id: { $ne: id },
     });
-
-    if (existingGuru) {
+    if (existingNip) {
       return {
         success: false,
-        message: "NIP atau email guru sudah digunakan.",
+        message: "NIP guru sudah digunakan.",
+      };
+    }
+
+    const existingEmail = await Guru.findOne({
+      email,
+      _id: { $ne: id },
+    });
+    if (existingEmail) {
+      return {
+        success: false,
+        message: "Email sudah digunakan oleh akun lain.",
       };
     }
 
