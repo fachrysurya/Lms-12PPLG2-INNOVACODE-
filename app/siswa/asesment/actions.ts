@@ -146,6 +146,7 @@ export async function kirimAsesmen(formData: FormData) {
     });
 
     revalidatePath("/siswa/asesment");
+    revalidatePath("/siswa/nilai");
     revalidatePath("/siswa/dashboard");
     revalidatePath("/guru/nilai");
 

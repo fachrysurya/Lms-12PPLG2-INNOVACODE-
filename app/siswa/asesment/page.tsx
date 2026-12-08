@@ -8,8 +8,16 @@ type FilterAsesmen = "semua" | "belum" | "dikerjakan";
 
 type HasilAsesmenSiswa = {
   jawaban: string[];
+  skor: number;
+  dinilai: boolean;
+  umpanBalik: string;
   dikerjakanPada?: string;
+  dinilaiPada?: string;
 };
+
+function formatAngka(nilai: number): string {
+  return Number.isInteger(nilai) ? String(nilai) : nilai.toFixed(2);
+}
 
 type AsesmenSiswa = {
   _id: string;
@@ -84,6 +92,22 @@ export default function AsesmenSiswaPage() {
 
     return () => controller.abort();
   }, [reloadKey]);
+
+  useEffect(() => {
+    const segarkan = () => {
+      if (document.visibilityState === "visible") {
+        setReloadKey((current) => current + 1);
+      }
+    };
+
+    window.addEventListener("focus", segarkan);
+    document.addEventListener("visibilitychange", segarkan);
+
+    return () => {
+      window.removeEventListener("focus", segarkan);
+      document.removeEventListener("visibilitychange", segarkan);
+    };
+  }, []);
 
   const hasilFilter = useMemo(() => {
     const kataKunci = cari.trim().toLocaleLowerCase("id-ID");
@@ -261,6 +285,13 @@ export default function AsesmenSiswaPage() {
                 <span>{item.mataPelajaran}</span>
                 <span>{item.durasi} menit</span>
                 <span>{item.soal.length} soal</span>
+                {item.hasil && (
+                  <span>
+                    {item.hasil.dinilai
+                      ? `Nilai: ${formatAngka(item.hasil.skor)}`
+                      : "Menunggu nilai"}
+                  </span>
+                )}
               </div>
               <div className="siswa-tugas-deadline">
                 <strong>Dibagikan</strong>
@@ -322,6 +353,14 @@ export default function AsesmenSiswaPage() {
                       <span>
                         Dikerjakan: {formatTanggal(selected.hasil.dikerjakanPada)}
                       </span>
+                    )}
+                    <span>
+                      {selected.hasil.dinilai
+                        ? `Nilai: ${formatAngka(selected.hasil.skor)}/100`
+                        : "Status: Menunggu penilaian guru"}
+                    </span>
+                    {selected.hasil.umpanBalik && (
+                      <p>Umpan balik guru: {selected.hasil.umpanBalik}</p>
                     )}
                   </div>
                   {selected.soal.map((soal, index) => {

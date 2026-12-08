@@ -43,7 +43,7 @@ export async function GET() {
       siswaId: identitas.siswaId,
       asesmenId: { $in: asesmenIds },
     })
-      .select("asesmenId jawaban createdAt")
+      .select("asesmenId jawaban skor dinilai umpanBalik createdAt updatedAt")
       .lean();
     const hasilPerAsesmen = new Map(
       hasilAsesmen.map((hasil) => [hasil.asesmenId, hasil])
@@ -72,7 +72,11 @@ export async function GET() {
           hasil: hasil
             ? {
                 jawaban: hasil.jawaban,
+                skor: hasil.skor,
+                dinilai: Boolean(hasil.dinilai),
+                umpanBalik: hasil.umpanBalik || "",
                 dikerjakanPada: hasil.createdAt,
+                dinilaiPada: hasil.updatedAt || hasil.createdAt,
               }
             : null,
         };

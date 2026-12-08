@@ -1066,6 +1066,100 @@ html[data-theme="dark"] .nilai-info-final {
   color: var(--dm-accent);
 }
 
+html[data-theme="dark"] .nilai-tabs {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .nilai-tab {
+  color: var(--dm-text-muted);
+}
+
+html[data-theme="dark"] .nilai-tab:hover {
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] .nilai-tab.is-active {
+  background: var(--dm-surface-3);
+  color: var(--dm-accent);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] .nilai-tab-count {
+  background: var(--dm-accent-soft);
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .nilai-refresh-btn,
+html[data-theme="dark"] .nilai-lampiran-btn {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-border-strong);
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .nilai-refresh-btn:hover:not(:disabled),
+html[data-theme="dark"] .nilai-lampiran-btn:hover {
+  background: var(--dm-accent-soft);
+  border-color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .nilai-table-wrapper {
+  background: var(--dm-surface);
+  border-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .nilai-table th {
+  background: var(--dm-surface-2);
+  border-bottom-color: var(--dm-border);
+  color: var(--dm-text-secondary);
+}
+
+html[data-theme="dark"] .nilai-table td {
+  border-bottom-color: var(--dm-border);
+  color: var(--dm-text-secondary);
+}
+
+html[data-theme="dark"] .nilai-table tbody tr:hover {
+  background: var(--dm-surface-2);
+}
+
+html[data-theme="dark"] .nilai-siswa-nama,
+html[data-theme="dark"] .nilai-item-judul,
+html[data-theme="dark"] .nilai-jawaban-tanya,
+html[data-theme="dark"] .nilai-skor-badge,
+html[data-theme="dark"] .nilai-detail-section h4 {
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] .nilai-meta-chip {
+  background: var(--dm-surface-3);
+  color: var(--dm-text-secondary);
+}
+
+html[data-theme="dark"] .nilai-jawaban-item,
+html[data-theme="dark"] .nilai-status-box,
+html[data-theme="dark"] .nilai-empty-state {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .nilai-jawaban-isi,
+html[data-theme="dark"] .nilai-skor-sub,
+html[data-theme="dark"] .nilai-kosong-isi,
+html[data-theme="dark"] .nilai-empty-state {
+  color: var(--dm-text-muted);
+}
+
+html[data-theme="dark"] .nilai-catatan-box {
+  background: var(--dm-accent-soft);
+  border-left-color: var(--dm-accent);
+  color: var(--dm-text-secondary);
+}
+
+html[data-theme="dark"] .nilai-catatan-box strong {
+  color: var(--dm-accent);
+}
+
 /* SISWA PAGES */
 html[data-theme="dark"] .siswa-dashboard-welcome {
   background: linear-gradient(

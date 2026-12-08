@@ -90,6 +90,22 @@ export default function SiswaDashboard() {
     return () => controller.abort();
   }, [reloadKey]);
 
+  useEffect(() => {
+    const segarkan = () => {
+      if (document.visibilityState === "visible") {
+        setReloadKey((current) => current + 1);
+      }
+    };
+
+    window.addEventListener("focus", segarkan);
+    document.addEventListener("visibilitychange", segarkan);
+
+    return () => {
+      window.removeEventListener("focus", segarkan);
+      document.removeEventListener("visibilitychange", segarkan);
+    };
+  }, []);
+
   const daftarPekerjaan = useMemo(() => {
     if (!data) return [];
     const items = [

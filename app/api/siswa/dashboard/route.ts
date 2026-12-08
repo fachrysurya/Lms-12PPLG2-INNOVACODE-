@@ -37,7 +37,7 @@ export async function GET() {
       });
     }
 
-    const [materi, tugas, asesmen, pengumpulan, hasilAsesmen, nilaiTugas] =
+    const [materi, tugas, asesmen, pengumpulan, hasilAsesmen, nilaiTugas, nilaiAsesmen] =
       await Promise.all([
         Materi.find({ aktif: true })
           .sort({ createdAt: -1 })
@@ -64,6 +64,12 @@ export async function GET() {
         })
           .select("nilai")
           .lean(),
+        HasilAsesmen.find({
+          siswaId: identitas.siswaId,
+          dinilai: true,
+        })
+          .select("skor")
+          .lean(),
       ]);
 
     const tugasSelesai = new Set(pengumpulan.map((item) => item.tugasId));
@@ -83,9 +89,11 @@ export async function GET() {
       mataPelajaran: item.mataPelajaran,
       selesai: asesmenSelesai.has(item._id.toString()),
     }));
-    const nilaiValid = nilaiTugas
-      .map((item) => item.nilai)
-      .filter((item) => Number.isFinite(item));
+
+    const nilaiValid = [
+      ...nilaiTugas.map((item) => item.nilai),
+      ...nilaiAsesmen.map((item) => item.skor),
+    ].filter((item) => Number.isFinite(item));
 
     return NextResponse.json({
       success: true,

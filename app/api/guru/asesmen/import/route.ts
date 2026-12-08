@@ -4,6 +4,7 @@ import { extractText, extractTextItems } from "unpdf";
 import * as XLSX from "xlsx";
 import { getSession } from "../../../../../lib/auth";
 import {
+  parseQuestionsFromDocxHtml,
   parseQuestionsFromSpreadsheet,
   parseQuestionsFromText,
 } from "../../../../../lib/questionParser";
@@ -168,18 +169,26 @@ export async function POST(request: Request) {
       });
     }
 
-    let rawText = "";
+    let parsed;
 
-    if (ext === "txt") {
-      rawText = buffer.toString("utf-8");
-    } else if (ext === "docx") {
-      const result = await mammoth.extractRawText({ buffer });
-      rawText = result.value || "";
-    } else if (ext === "pdf") {
-      rawText = await extractPdfLines(buffer);
+    if (ext === "docx") {
+      const [htmlResult, rawResult] = await Promise.all([
+        mammoth.convertToHtml({ buffer }),
+        mammoth.extractRawText({ buffer }),
+      ]);
+      parsed = parseQuestionsFromDocxHtml(
+        htmlResult.value || "",
+        rawResult.value || ""
+      );
+    } else {
+      let rawText = "";
+      if (ext === "txt") {
+        rawText = buffer.toString("utf-8");
+      } else if (ext === "pdf") {
+        rawText = await extractPdfLines(buffer);
+      }
+      parsed = parseQuestionsFromText(rawText);
     }
-
-    const parsed = parseQuestionsFromText(rawText);
 
     return NextResponse.json({
       success: true,

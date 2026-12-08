@@ -23,6 +23,10 @@ type Pengumpulan = {
   dikumpulkanPada?: string;
 };
 
+function formatAngka(nilai: number): string {
+  return Number.isInteger(nilai) ? String(nilai) : nilai.toFixed(2);
+}
+
 type TugasSiswa = {
   _id: string;
   judul: string;
@@ -117,6 +121,22 @@ export default function TugasSiswaPage() {
 
     return () => controller.abort();
   }, [reloadKey]);
+
+  useEffect(() => {
+    const segarkan = () => {
+      if (document.visibilityState === "visible") {
+        setReloadKey((current) => current + 1);
+      }
+    };
+
+    window.addEventListener("focus", segarkan);
+    document.addEventListener("visibilitychange", segarkan);
+
+    return () => {
+      window.removeEventListener("focus", segarkan);
+      document.removeEventListener("visibilitychange", segarkan);
+    };
+  }, []);
 
   const hasil = useMemo(() => {
     const kataKunci = cari.trim().toLocaleLowerCase("id-ID");
@@ -350,6 +370,9 @@ export default function TugasSiswaPage() {
                   <span>{item.mataPelajaran}</span>
                   <span>{item.poin} poin</span>
                   <span>{item.soal.length} soal</span>
+                  {item.pengumpulan?.dinilai && (
+                    <span>Nilai: {formatAngka(item.pengumpulan.nilai)}</span>
+                  )}
                 </div>
                 <div className="siswa-tugas-deadline">
                   <strong>Tenggat</strong>
@@ -438,7 +461,7 @@ export default function TugasSiswaPage() {
                       : ""}
                   </strong>
                   {selected.pengumpulan.dinilai && (
-                    <span>Nilai: {selected.pengumpulan.nilai}</span>
+                    <span>Nilai: {formatAngka(selected.pengumpulan.nilai)}</span>
                   )}
                   {selected.pengumpulan.umpanBalik && (
                     <p>Umpan balik guru: {selected.pengumpulan.umpanBalik}</p>
@@ -460,7 +483,7 @@ export default function TugasSiswaPage() {
 
               {selected.pengumpulan?.dinilai ? (
                 <p className="siswa-tugas-closed-note">
-                  Tugas sudah dinilai guru dan pengumpulan tidak dapat diubah.
+                  Tugas sudah dinilai dan pengumpulan tidak dapat diubah.
                 </p>
               ) : sudahLewat(selected.tenggat) ? (
                 <p className="siswa-tugas-closed-note">

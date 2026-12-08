@@ -85,9 +85,9 @@ export async function GET() {
                 linkJawaban: hasil.linkJawaban,
                 pdfUrl: hasil.pdfUrl,
                 pdfNama: hasil.pdfNama,
-                dinilai: hasil.dinilai,
+                dinilai: Boolean(hasil.dinilai),
                 nilai: hasil.nilai,
-                umpanBalik: hasil.umpanBalik,
+                umpanBalik: hasil.umpanBalik || "",
                 dikumpulkanPada: hasil.updatedAt || hasil.createdAt,
               }
             : null,
