@@ -120,3 +120,90 @@ export async function logoutAction() {
   cookieStore.delete("edu_class_session");
   redirect("/login");
 }
+
+export type ResetPasswordState = {
+  error?: string;
+  success?: string;
+};
+
+export async function resetPasswordAction(
+  _previousState: ResetPasswordState,
+  formData: FormData
+): Promise<ResetPasswordState> {
+  const identifier = String(formData.get("identifier") || "").trim();
+  const nama = String(formData.get("nama") || "").trim();
+  const newPassword = String(formData.get("newPassword") || "");
+  const confirmPassword = String(formData.get("confirmPassword") || "");
+
+  if (!identifier || !nama || !newPassword || !confirmPassword) {
+    return {
+      error: "Semua kolom wajib diisi.",
+    };
+  }
+
+  if (newPassword.length < 6) {
+    return {
+      error: "Password baru minimal 6 karakter.",
+    };
+  }
+
+  if (newPassword !== confirmPassword) {
+    return {
+      error: "Konfirmasi password tidak cocok.",
+    };
+  }
+
+  try {
+    await connectDB();
+
+    const normalizedIdentifier = identifier.toLowerCase();
+    const normalizedNama = nama.replace(/\s+/g, " ").trim().toLowerCase();
+
+    const candidates = await User.find({
+      aktif: true,
+      $or: [
+        { role: "admin", username: identifier },
+        { role: "guru", email: normalizedIdentifier },
+        { role: "kurikulum", email: normalizedIdentifier },
+        { role: "siswa", nisn: identifier },
+        { role: "kepala-sekolah", nip: identifier },
+        { username: identifier },
+        { email: normalizedIdentifier },
+      ],
+    }).select("_id nama password");
+
+    const matchedUsers = candidates.filter(
+      (u) => u.nama.replace(/\s+/g, " ").trim().toLowerCase() === normalizedNama
+    );
+
+    if (matchedUsers.length === 0) {
+      return {
+        error:
+          "Akun tidak ditemukan atau nama lengkap tidak sesuai dengan data terdaftar.",
+      };
+    }
+
+    if (matchedUsers.length > 1) {
+      return {
+        error:
+          "Ditemukan lebih dari satu akun yang cocok. Gunakan NISN, email, NIP, atau username yang lebih spesifik.",
+      };
+    }
+
+    const targetUser = matchedUsers[0];
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    targetUser.password = hashedPassword;
+    await targetUser.save();
+
+    return {
+      success:
+        "Password berhasil diperbarui. Silakan login menggunakan password baru Anda.",
+    };
+  } catch (error) {
+    console.error("RESET PASSWORD ERROR:", error);
+    return {
+      error: "Gagal memperbarui password saat ini. Silakan coba lagi.",
+    };
+  }
+}

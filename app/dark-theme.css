@@ -1462,3 +1462,25 @@ html[data-theme="dark"] .role-profile-dropdown-item.is-danger:hover {
   background: rgba(239, 68, 68, 0.14);
   color: #fca5a5;
 }
+
+html[data-theme="dark"] .login-forgot-link,
+html[data-theme="dark"] .login-toggle-pass {
+  color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .login-forgot-link:hover,
+html[data-theme="dark"] .login-toggle-pass:hover {
+  color: #93c5fd;
+}
+
+html[data-theme="dark"] .login-alert-error {
+  background: var(--dm-danger-bg);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: var(--dm-danger-text);
+}
+
+html[data-theme="dark"] .login-alert-success {
+  background: var(--dm-success-bg);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: var(--dm-success-text);
+}

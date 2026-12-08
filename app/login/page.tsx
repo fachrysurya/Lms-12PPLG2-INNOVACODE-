@@ -81,7 +81,12 @@ function LoginForm() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="password">Password</label>
+              <div className="login-label-row">
+                <label htmlFor="password">Password</label>
+                <Link href="/lupa-password" className="login-forgot-link">
+                  Lupa password?
+                </Link>
+              </div>
               <input
                 id="password"
                 name="password"

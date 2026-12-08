@@ -6939,3 +6939,68 @@ table.dashboard-table tbody tr:hover {
     display: none;
   }
 }
+
+/* =========================================================
+   FORGOT / RESET PASSWORD ON LOGIN
+   ========================================================= */
+
+.login-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.login-label-row label {
+  margin-bottom: 0;
+}
+
+.login-forgot-link,
+.login-toggle-pass {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1261d6;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.login-forgot-link:hover,
+.login-toggle-pass:hover {
+  text-decoration: underline;
+  color: #0e4db0;
+}
+
+.login-alert {
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.login-alert-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+}
+
+.login-alert-success {
+  background: #ecfdf3;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+}
+
+.login-reset-success-box {
+  display: grid;
+  gap: 16px;
+}
+
+.login-submit-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}

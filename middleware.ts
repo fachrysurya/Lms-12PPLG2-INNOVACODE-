@@ -25,6 +25,7 @@ export function middleware(request: NextRequest) {
   const publicRoutes = [
     "/",
     "/login",
+    "/lupa-password",
   ];
 
   if (publicRoutes.includes(pathname)) {
