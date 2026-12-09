@@ -9,13 +9,16 @@ import {
 } from "../../../lib/emailValidation";
 
 import {
+  DAFTAR_JURUSAN,
+  DAFTAR_TINGKAT,
+  normalizeJurusan,
+} from "../../../lib/akademik";
+
+import {
   createUser,
   updateUser,
   deleteUser,
 } from "./actions";
-
-const DAFTAR_JURUSAN = ["RPL", "DKV", "MPLB", "TJKT", "BDR"];
-const DAFTAR_TINGKAT = ["X", "XI", "XII"];
 
 type User = {
   _id: string;
@@ -40,6 +43,7 @@ type Kelas = {
   namaKelas: string;
   jurusan: string;
   tingkat: string;
+  programKelas?: string;
 };
 
 const roleLabel: Record<User["role"], string> = {
@@ -71,7 +75,7 @@ export default function ManajemenUserPage() {
 
   const kelasTersedia = kelasList.filter(
     (item) =>
-      item.jurusan === selectedJurusan &&
+      normalizeJurusan(item.jurusan) === selectedJurusan &&
       item.tingkat === selectedTingkat
   );
 
@@ -133,11 +137,12 @@ export default function ManajemenUserPage() {
   function openEditForm(user: User) {
     setEditingUser(user);
     setSelectedRole(user.role);
-    setSelectedJurusan(user.jurusan || "");
+    const userJurusan = normalizeJurusan(user.jurusan || "");
+    setSelectedJurusan(userJurusan);
     const kelasUser = kelasList.find(
       (item) =>
         item.namaKelas === user.kelas &&
-        item.jurusan === user.jurusan
+        normalizeJurusan(item.jurusan) === userJurusan
     );
     setSelectedTingkat(kelasUser?.tingkat || "");
     setSelectedKelasId(kelasUser?._id || "");
@@ -540,7 +545,7 @@ export default function ManajemenUserPage() {
                     </option>
                     {kelasTersedia.map((item) => (
                       <option key={item._id} value={item._id}>
-                        {item.namaKelas}
+                        {item.namaKelas} ({item.programKelas || "Reguler"})
                       </option>
                     ))}
                   </select>

@@ -62,8 +62,8 @@ export async function createSiswa(formData: FormData) {
 
     const kelas = await Kelas.findOne({
       _id: kelasId,
-      jurusan,
       tingkat,
+      jurusan: jurusan === "PPLG" ? { $in: ["PPLG", "RPL"] } : jurusan,
     });
 
     if (!kelas) {
@@ -180,8 +180,8 @@ export async function updateSiswa(formData: FormData) {
 
     const kelas = await Kelas.findOne({
       _id: kelasId,
-      jurusan,
       tingkat,
+      jurusan: jurusan === "PPLG" ? { $in: ["PPLG", "RPL"] } : jurusan,
     });
 
     if (!kelas) {

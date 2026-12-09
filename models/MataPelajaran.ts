@@ -4,6 +4,8 @@ export interface IMataPelajaran {
   namaMapel: string;
   kodeMapel: string;
   kelompok: string;
+  jurusan: string;
+  programKelas: string;
   guruPengampu: string;
   aktif: boolean;
   createdAt?: Date;
@@ -30,6 +32,20 @@ const MataPelajaranSchema =
         type: String,
         required: true,
         trim: true,
+      },
+
+      jurusan: {
+        type: String,
+        required: true,
+        trim: true,
+        default: "Semua Jurusan",
+      },
+
+      programKelas: {
+        type: String,
+        required: true,
+        trim: true,
+        default: "Reguler & Plus",
       },
 
       guruPengampu: {

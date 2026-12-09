@@ -52,7 +52,14 @@ export default function ReadOnlyData({ title, description, endpoint, responseKey
         setRows(Array.isArray(source) ? source.map((row) => {
           if (rowFormatter === "siswa") {
             const kelas = String(row.kelas || "").toUpperCase();
-            return { ...row, nisn: row.nis, jurusan: kelas.includes("RPL") ? "Rekayasa Perangkat Lunak" : String(row.jurusan || "-") };
+            return {
+              ...row,
+              nisn: row.nis,
+              jurusan:
+                kelas.includes("RPL") || kelas.includes("PPLG")
+                  ? "Pengembangan Perangkat Lunak dan Gim"
+                  : String(row.jurusan || "-"),
+            };
           }
           if (rowFormatter === "kelas") return { ...row, jumlahSiswa: row.jumlahSiswa ?? "-" };
           if (rowFormatter === "jadwal") return { ...row, jam: `${String(row.jamMulai || "-")} - ${String(row.jamSelesai || "-")}` };

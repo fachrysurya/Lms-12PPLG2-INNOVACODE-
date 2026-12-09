@@ -9,13 +9,16 @@ import {
 } from "../../../lib/emailValidation";
 
 import {
+  DAFTAR_JURUSAN,
+  DAFTAR_TINGKAT,
+  normalizeJurusan,
+} from "../../../lib/akademik";
+
+import {
   createSiswa,
   updateSiswa,
   deleteSiswa,
 } from "./actions";
-
-const DAFTAR_JURUSAN = ["RPL", "DKV", "MPLB", "TJKT", "BDR"];
-const DAFTAR_TINGKAT = ["X", "XI", "XII"];
 
 type Siswa = {
   _id: string;
@@ -34,6 +37,7 @@ type Kelas = {
   namaKelas: string;
   jurusan: string;
   tingkat: string;
+  programKelas?: string;
 };
 
 export default function DataSiswaPage() {
@@ -57,7 +61,7 @@ export default function DataSiswaPage() {
 
   const kelasTersedia = kelasList.filter(
     (item) =>
-      item.jurusan === selectedJurusan &&
+      normalizeJurusan(item.jurusan) === selectedJurusan &&
       item.tingkat === selectedTingkat
   );
 
@@ -128,12 +132,16 @@ export default function DataSiswaPage() {
 
   function openEditForm(item: Siswa) {
     setEditingSiswa(item);
-    const kelasSiswa = kelasList.find(
-      (kelas) =>
-        kelas.namaKelas === item.kelas &&
-        kelas.jurusan === item.jurusan
-    ) || kelasList.find((kelas) => kelas.namaKelas === item.kelas);
-    setSelectedJurusan(item.jurusan || kelasSiswa?.jurusan || "");
+    const siswaJurusan = normalizeJurusan(item.jurusan || "");
+    const kelasSiswa =
+      kelasList.find(
+        (kelas) =>
+          kelas.namaKelas === item.kelas &&
+          normalizeJurusan(kelas.jurusan) === siswaJurusan
+      ) || kelasList.find((kelas) => kelas.namaKelas === item.kelas);
+    setSelectedJurusan(
+      siswaJurusan || normalizeJurusan(kelasSiswa?.jurusan || "")
+    );
     setSelectedTingkat(kelasSiswa?.tingkat || "");
     setSelectedKelasId(kelasSiswa?._id || "");
     const initialEmail = item.email || "";
@@ -458,7 +466,7 @@ export default function DataSiswaPage() {
                 </option>
                 {kelasTersedia.map((item) => (
                   <option key={item._id} value={item._id}>
-                    {item.namaKelas}
+                    {item.namaKelas} ({item.programKelas || "Reguler"})
                   </option>
                 ))}
               </select>

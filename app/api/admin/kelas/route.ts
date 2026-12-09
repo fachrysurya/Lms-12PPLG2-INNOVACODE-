@@ -112,6 +112,7 @@ export async function GET(request: Request) {
         return {
           ...item,
           _id: item._id.toString(),
+          programKelas: item.programKelas || "Reguler",
           jumlahSiswa: namaSiswa.size,
         };
       })

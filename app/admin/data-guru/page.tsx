@@ -1,12 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import Icon from "../../components/Icon";
 import {
   getEmailPlaceholderByRole,
   validateEmailByRole,
 } from "../../../lib/emailValidation";
+import {
+  JURUSAN_MAPEL_OPTIONS,
+  MASTER_MATA_PELAJARAN,
+  normalizeJurusan,
+} from "../../../lib/akademik";
 
 import {
   createGuru,
@@ -24,8 +29,15 @@ type Guru = {
   aktif: boolean;
 };
 
+type MapelOption = {
+  namaMapel: string;
+  jurusan: string;
+  kelompok: string;
+};
+
 export default function DataGuruPage() {
   const [guru, setGuru] = useState<Guru[]>([]);
+  const [dbMapel, setDbMapel] = useState<MapelOption[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [showForm, setShowForm] = useState(false);
@@ -34,19 +46,25 @@ export default function DataGuruPage() {
     useState<Guru | null>(null);
   const [emailValue, setEmailValue] = useState("");
   const [emailError, setEmailError] = useState("");
+  const [selectedMapel, setSelectedMapel] = useState("");
 
   const [message, setMessage] = useState("");
 
   async function loadGuru() {
     try {
-      const response = await fetch(
-        "/api/admin/data-guru",
-        {
+      const [response, mapelRes] = await Promise.all([
+        fetch("/api/admin/data-guru", {
           cache: "no-store",
-        }
-      );
+        }),
+        fetch("/api/admin/mata-pelajaran", {
+          cache: "no-store",
+        }),
+      ]);
 
-      const data = await response.json();
+      const [data, mapelData] = await Promise.all([
+        response.json(),
+        mapelRes.json(),
+      ]);
 
       if (data.success) {
         setGuru(data.guru);
@@ -54,6 +72,16 @@ export default function DataGuruPage() {
         setMessage(
           data.message ||
             "Gagal mengambil data guru."
+        );
+      }
+
+      if (mapelData.success && Array.isArray(mapelData.data)) {
+        setDbMapel(
+          mapelData.data.map((m: { namaMapel?: string; jurusan?: string; kelompok?: string }) => ({
+            namaMapel: String(m.namaMapel || "").trim(),
+            jurusan: normalizeJurusan(String(m.jurusan || "Semua Jurusan")),
+            kelompok: String(m.kelompok || "Umum"),
+          }))
         );
       }
     } catch (error) {
@@ -71,10 +99,44 @@ export default function DataGuruPage() {
     void Promise.resolve().then(loadGuru);
   }, []);
 
+  const mapelGrouped = useMemo(() => {
+    const byJurusan = new Map<string, string[]>();
+    for (const jur of JURUSAN_MAPEL_OPTIONS) {
+      byJurusan.set(jur, []);
+    }
+
+    const addOption = (jurusan: string, namaMapel: string) => {
+      if (!namaMapel) return;
+      const key = byJurusan.has(jurusan) ? jurusan : "Semua Jurusan";
+      const list = byJurusan.get(key) || [];
+      if (!list.includes(namaMapel)) {
+        list.push(namaMapel);
+        byJurusan.set(key, list);
+      }
+    };
+
+    for (const item of dbMapel) {
+      addOption(item.jurusan, item.namaMapel);
+    }
+    for (const item of MASTER_MATA_PELAJARAN) {
+      addOption(item.jurusan, item.namaMapel);
+    }
+
+    return Array.from(byJurusan.entries()).filter(
+      ([, items]) => items.length > 0
+    );
+  }, [dbMapel]);
+
+  const isLegacyMapel = useMemo(() => {
+    if (!selectedMapel) return false;
+    return !mapelGrouped.some(([, items]) => items.includes(selectedMapel));
+  }, [mapelGrouped, selectedMapel]);
+
   function openCreateForm() {
     setEditingGuru(null);
     setEmailValue("");
     setEmailError("");
+    setSelectedMapel("");
     setShowForm(true);
     setMessage("");
   }
@@ -86,6 +148,7 @@ export default function DataGuruPage() {
     setEmailError(
       initialEmail ? validateEmailByRole(initialEmail, "guru") || "" : ""
     );
+    setSelectedMapel(item.mataPelajaran || "");
     setShowForm(true);
     setMessage("");
   }
@@ -122,6 +185,7 @@ export default function DataGuruPage() {
       setEditingGuru(null);
       setEmailValue("");
       setEmailError("");
+      setSelectedMapel("");
 
       form.reset();
 
@@ -351,15 +415,26 @@ export default function DataGuruPage() {
             <div className="form-group">
               <label>Mata Pelajaran</label>
 
-              <input
-                type="text"
+              <select
                 name="mataPelajaran"
-                defaultValue={
-                  editingGuru?.mataPelajaran || ""
-                }
-                placeholder="Contoh: Matematika"
+                value={selectedMapel}
+                onChange={(e) => setSelectedMapel(e.target.value)}
                 required
-              />
+              >
+                <option value="">Pilih Mata Pelajaran</option>
+                {isLegacyMapel && (
+                  <option value={selectedMapel}>{selectedMapel}</option>
+                )}
+                {mapelGrouped.map(([jurusan, items]) => (
+                  <optgroup key={jurusan} label={jurusan}>
+                    {items.map((namaMapel) => (
+                      <option key={`${jurusan}-${namaMapel}`} value={namaMapel}>
+                        {namaMapel}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
             </div>
 
             <div className="form-actions">

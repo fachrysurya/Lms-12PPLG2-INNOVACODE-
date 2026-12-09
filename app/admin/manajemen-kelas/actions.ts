@@ -2,6 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { connectDB } from "../../../lib/mongodb";
+import {
+  isJurusanValid,
+  isProgramKelasValid,
+  normalizeJurusan,
+} from "../../../lib/akademik";
 import Kelas from "../../../models/Kelas";
 import Siswa from "../../../models/Siswa";
 import User from "../../../models/User";
@@ -18,8 +23,12 @@ export async function createKelas(formData: FormData) {
       formData.get("tingkat") || ""
     ).trim();
 
-    const jurusan = String(
-      formData.get("jurusan") || ""
+    const jurusan = normalizeJurusan(
+      String(formData.get("jurusan") || "")
+    );
+
+    const programKelas = String(
+      formData.get("programKelas") || "Reguler"
     ).trim();
 
     const waliKelas = String(
@@ -30,11 +39,26 @@ export async function createKelas(formData: FormData) {
       !namaKelas ||
       !tingkat ||
       !jurusan ||
+      !programKelas ||
       !waliKelas
     ) {
       return {
         success: false,
         message: "Semua data wajib diisi.",
+      };
+    }
+
+    if (!isJurusanValid(jurusan)) {
+      return {
+        success: false,
+        message: "Jurusan tidak valid. Pilih PPLG, MPLB, TJKT, DKV, BDR, atau Perhotelan.",
+      };
+    }
+
+    if (!isProgramKelasValid(programKelas)) {
+      return {
+        success: false,
+        message: "Program kelas harus Reguler atau Plus.",
       };
     }
 
@@ -53,6 +77,7 @@ export async function createKelas(formData: FormData) {
       namaKelas,
       tingkat,
       jurusan,
+      programKelas,
       waliKelas,
       aktif: true,
     });
@@ -89,8 +114,12 @@ export async function updateKelas(formData: FormData) {
       formData.get("tingkat") || ""
     ).trim();
 
-    const jurusan = String(
-      formData.get("jurusan") || ""
+    const jurusan = normalizeJurusan(
+      String(formData.get("jurusan") || "")
+    );
+
+    const programKelas = String(
+      formData.get("programKelas") || "Reguler"
     ).trim();
 
     const waliKelas = String(
@@ -102,11 +131,26 @@ export async function updateKelas(formData: FormData) {
       !namaKelas ||
       !tingkat ||
       !jurusan ||
+      !programKelas ||
       !waliKelas
     ) {
       return {
         success: false,
         message: "Semua data wajib diisi.",
+      };
+    }
+
+    if (!isJurusanValid(jurusan)) {
+      return {
+        success: false,
+        message: "Jurusan tidak valid. Pilih PPLG, MPLB, TJKT, DKV, BDR, atau Perhotelan.",
+      };
+    }
+
+    if (!isProgramKelasValid(programKelas)) {
+      return {
+        success: false,
+        message: "Program kelas harus Reguler atau Plus.",
       };
     }
 
@@ -136,6 +180,7 @@ export async function updateKelas(formData: FormData) {
         namaKelas,
         tingkat,
         jurusan,
+        programKelas,
         waliKelas,
       },
       { new: true }
