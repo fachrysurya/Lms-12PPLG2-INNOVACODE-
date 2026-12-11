@@ -267,7 +267,9 @@ export default function ManajemenKelasPage() {
             <strong>
               {
                 new Set(
-                  kelas.map((item) => item.jurusan)
+                  kelas
+                    .map((item) => normalizeJurusan(item.jurusan))
+                    .filter(Boolean)
                 ).size
               }
             </strong>
@@ -647,15 +649,15 @@ export default function ManajemenKelasPage() {
                     </td>
 
                     <td>
-                      {item.namaKelas}
+                      {item.namaKelas || "-"}
                     </td>
 
                     <td>
-                      {item.tingkat}
+                      {item.tingkat || "-"}
                     </td>
 
                     <td>
-                      {normalizeJurusan(item.jurusan)}
+                      {normalizeJurusan(item.jurusan) || "-"}
                     </td>
 
                     <td>
@@ -665,7 +667,7 @@ export default function ManajemenKelasPage() {
                     </td>
 
                     <td>
-                      {item.waliKelas}
+                      {item.waliKelas || "-"}
                     </td>
 
                     <td>

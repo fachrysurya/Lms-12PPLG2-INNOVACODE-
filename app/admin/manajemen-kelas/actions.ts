@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { connectDB } from "../../../lib/mongodb";
 import {
+  inferJurusanFromNamaKelas,
   isJurusanValid,
   isProgramKelasValid,
   normalizeJurusan,
@@ -166,13 +167,24 @@ export async function updateKelas(formData: FormData) {
       };
     }
 
-    const kelasSebelumnya = await Kelas.findById(id).lean();
-    if (!kelasSebelumnya) {
+    const kelasSebelumnyaRaw = (await Kelas.findById(id).lean()) as
+      | (Record<string, unknown> & {
+          namaKelas?: string;
+          nama_kelas?: string;
+          jurusan?: string;
+        })
+      | null;
+    if (!kelasSebelumnyaRaw) {
       return {
         success: false,
         message: "Data kelas tidak ditemukan.",
       };
     }
+
+    const prevNamaKelas = String(
+      kelasSebelumnyaRaw.namaKelas || kelasSebelumnyaRaw.nama_kelas || ""
+    ).trim();
+    const prevJurusan = String(kelasSebelumnyaRaw.jurusan || "").trim();
 
     const updatedKelas = await Kelas.findByIdAndUpdate(
       id,
@@ -194,22 +206,21 @@ export async function updateKelas(formData: FormData) {
     }
 
     if (
-      kelasSebelumnya &&
-      (kelasSebelumnya.namaKelas !== namaKelas ||
-        kelasSebelumnya.jurusan !== jurusan)
+      prevNamaKelas &&
+      (prevNamaKelas !== namaKelas || prevJurusan !== jurusan)
     ) {
       await User.updateMany(
         {
           role: "siswa",
-          kelas: kelasSebelumnya.namaKelas,
-          jurusan: kelasSebelumnya.jurusan,
+          kelas: prevNamaKelas,
+          ...(prevJurusan ? { jurusan: prevJurusan } : {}),
         },
         { $set: { kelas: namaKelas, jurusan } }
       );
 
-      if (kelasSebelumnya.namaKelas !== namaKelas) {
+      if (prevNamaKelas !== namaKelas) {
         await Siswa.updateMany(
-          { kelas: kelasSebelumnya.namaKelas },
+          { kelas: prevNamaKelas },
           { $set: { kelas: namaKelas } }
         );
       }
@@ -247,22 +258,37 @@ export async function deleteKelas(formData: FormData) {
       };
     }
 
-    const kelas = await Kelas.findById(id);
-    if (!kelas) {
+    const kelasRaw = (await Kelas.findById(id).lean()) as
+      | (Record<string, unknown> & {
+          namaKelas?: string;
+          nama_kelas?: string;
+          jurusan?: string;
+        })
+      | null;
+    if (!kelasRaw) {
       return {
         success: false,
         message: "Data kelas tidak ditemukan.",
       };
     }
 
-    const [jumlahAkunSiswa, jumlahDataSiswa] = await Promise.all([
-      User.countDocuments({
-        role: "siswa",
-        kelas: kelas.namaKelas,
-        jurusan: kelas.jurusan,
-      }),
-      Siswa.countDocuments({ kelas: kelas.namaKelas }),
-    ]);
+    const namaKelas = String(
+      kelasRaw.namaKelas || kelasRaw.nama_kelas || ""
+    ).trim();
+    const jurusanKelas = kelasRaw.jurusan
+      ? normalizeJurusan(kelasRaw.jurusan)
+      : inferJurusanFromNamaKelas(namaKelas);
+
+    const [jumlahAkunSiswa, jumlahDataSiswa] = namaKelas
+      ? await Promise.all([
+          User.countDocuments({
+            role: "siswa",
+            kelas: namaKelas,
+            ...(jurusanKelas ? { jurusan: jurusanKelas } : {}),
+          }),
+          Siswa.countDocuments({ kelas: namaKelas }),
+        ])
+      : [0, 0];
 
     if (jumlahAkunSiswa > 0 || jumlahDataSiswa > 0) {
       return {

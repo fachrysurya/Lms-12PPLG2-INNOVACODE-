@@ -636,7 +636,7 @@ export default function ManajemenUserPage() {
 
                     <td>
                       <span className="role-badge">
-                        {roleLabel[user.role]}
+                        {roleLabel[user.role] || user.role || "-"}
                       </span>
                     </td>
 

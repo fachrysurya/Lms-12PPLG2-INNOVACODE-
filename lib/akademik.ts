@@ -488,25 +488,38 @@ export const MASTER_MATA_PELAJARAN: MasterMapelItem[] = [
   },
 ];
 
-export function normalizeJurusan(jurusan: string): string {
-  const cleaned = jurusan.trim();
+export function normalizeJurusan(jurusan?: string | null): string {
+  const cleaned = String(jurusan ?? "").trim();
+  if (!cleaned) return "";
   const upper = cleaned.toUpperCase();
   if (upper === "RPL" || upper === "PPLG") return "PPLG";
-  if (upper === "MPLB") return "MPLB";
-  if (upper === "TJKT") return "TJKT";
-  if (upper === "DKV") return "DKV";
-  if (upper === "BDR") return "BDR";
-  if (upper === "PERHOTELAN") return "Perhotelan";
+  if (upper === "MPLB" || upper === "OTKP") return "MPLB";
+  if (upper === "TJKT" || upper === "TKJ") return "TJKT";
+  if (upper === "DKV" || upper === "MM") return "DKV";
+  if (upper === "BDR" || upper === "BDP") return "BDR";
+  if (upper === "PERHOTELAN" || upper === "HTL") return "Perhotelan";
   if (upper === "SEMUA JURUSAN") return "Semua Jurusan";
   return cleaned;
 }
 
-export function isJurusanValid(jurusan: string): boolean {
+export function inferJurusanFromNamaKelas(namaKelas?: string | null): string {
+  const upper = String(namaKelas ?? "").toUpperCase();
+  if (!upper) return "";
+  if (upper.includes("PPLG") || upper.includes("RPL")) return "PPLG";
+  if (upper.includes("MPLB") || upper.includes("OTKP")) return "MPLB";
+  if (upper.includes("TJKT") || upper.includes("TKJ")) return "TJKT";
+  if (upper.includes("DKV") || upper.includes("MM")) return "DKV";
+  if (upper.includes("BDR") || upper.includes("BDP")) return "BDR";
+  if (upper.includes("PERHOTELAN") || upper.includes("HTL")) return "Perhotelan";
+  return "";
+}
+
+export function isJurusanValid(jurusan?: string | null): boolean {
   const normalized = normalizeJurusan(jurusan);
   return DAFTAR_JURUSAN.includes(normalized as JurusanCode);
 }
 
-export function isJurusanMapelValid(jurusan: string): boolean {
+export function isJurusanMapelValid(jurusan?: string | null): boolean {
   const normalized = normalizeJurusan(jurusan);
   return JURUSAN_MAPEL_OPTIONS.includes(normalized as JurusanMapel);
 }

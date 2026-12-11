@@ -16,12 +16,23 @@ export async function GET() {
       .sort({ createdAt: -1 })
       .lean();
 
-    const data = rows.map((item) => ({
-      ...item,
-      _id: item._id.toString(),
-      jurusan: item.jurusan || "Semua Jurusan",
-      programKelas: item.programKelas || "Reguler & Plus",
-    }));
+    const data = rows.map((raw) => {
+      const item = raw as unknown as Record<string, unknown>;
+      return {
+        ...item,
+        _id: raw._id.toString(),
+        namaMapel: String(item.namaMapel || item.nama_mapel || "").trim(),
+        kodeMapel: String(item.kodeMapel || "").trim(),
+        kelompok: String(item.kelompok || item.kategori || "Umum").trim(),
+        jurusan: normalizeJurusan(String(item.jurusan || "Semua Jurusan")),
+        programKelas: String(item.programKelas || "Reguler & Plus").trim(),
+        guruPengampu: String(item.guruPengampu || "").trim(),
+        aktif:
+          typeof item.aktif === "boolean"
+            ? item.aktif
+            : item.status === "aktif",
+      };
+    });
 
     return NextResponse.json({
       success: true,
