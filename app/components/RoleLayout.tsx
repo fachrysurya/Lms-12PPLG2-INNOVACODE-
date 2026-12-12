@@ -22,6 +22,7 @@ export type RoleLayoutProps = {
   user: {
     nama: string;
     roleLabel: string;
+    fotoProfil?: string;
   };
   menuItems: MenuItem[];
   children: React.ReactNode;
@@ -208,7 +209,18 @@ export default function RoleLayout({
                 aria-label="Menu profil pengguna"
               >
                 <div className={`${rolePrefix}-user-avatar`}>
-                  {user.nama ? user.nama.charAt(0).toUpperCase() : "U"}
+                  {user.fotoProfil ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={user.fotoProfil}
+                      alt={user.nama}
+                      className="role-avatar-img"
+                    />
+                  ) : user.nama ? (
+                    user.nama.charAt(0).toUpperCase()
+                  ) : (
+                    "U"
+                  )}
                 </div>
 
                 <div className="role-user-text">
@@ -225,7 +237,18 @@ export default function RoleLayout({
                 <div className="role-profile-dropdown" role="menu">
                   <div className="role-profile-dropdown-head">
                     <div className={`${rolePrefix}-user-avatar`}>
-                      {user.nama ? user.nama.charAt(0).toUpperCase() : "U"}
+                      {user.fotoProfil ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={user.fotoProfil}
+                          alt={user.nama}
+                          className="role-avatar-img"
+                        />
+                      ) : user.nama ? (
+                        user.nama.charAt(0).toUpperCase()
+                      ) : (
+                        "U"
+                      )}
                     </div>
                     <div className="role-profile-dropdown-meta">
                       <strong>{user.nama}</strong>

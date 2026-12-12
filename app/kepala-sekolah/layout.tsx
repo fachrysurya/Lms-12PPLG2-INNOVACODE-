@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getSession } from "../../lib/auth";
+import { getCurrentUserFotoProfil } from "../actions/profile";
 import RoleLayout, { MenuItem } from "../components/RoleLayout";
 
 const KEPSEK_MENU: MenuItem[] = [
@@ -34,6 +35,8 @@ export default async function KepalaSekolahLayout({
     redirect(`/${session.role}/dashboard`);
   }
 
+  const fotoProfil = await getCurrentUserFotoProfil();
+
   return (
     <RoleLayout
       role="kepala-sekolah"
@@ -44,6 +47,7 @@ export default async function KepalaSekolahLayout({
       user={{
         nama: session.nama,
         roleLabel: "Kepala Sekolah",
+        fotoProfil,
       }}
       menuItems={KEPSEK_MENU}
     >

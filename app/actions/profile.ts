@@ -9,14 +9,38 @@ import {
   getSession,
   type SessionUser,
 } from "../../lib/auth";
+import {
+  normalizeEmail,
+  validateEmailByRole,
+} from "../../lib/emailValidation";
 import { roleLabel, rolePath } from "./roleLabels";
 
 const SESSION_COOKIE = "edu_class_session";
+const MAX_PROFILE_IMAGE_LENGTH = 450_000;
+const PROFILE_IMAGE_DATA_URL_RE =
+  /^data:image\/(?:jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
 
 export type ProfileData = SessionUser & {
   email: string;
+  fotoProfil: string;
   roleLabel: string;
 };
+
+function validateProfileImage(raw: string): string | null {
+  if (!raw) {
+    return null;
+  }
+
+  if (!PROFILE_IMAGE_DATA_URL_RE.test(raw)) {
+    return "Format foto profil tidak valid. Gunakan gambar JPG, PNG, WebP, atau GIF.";
+  }
+
+  if (raw.length > MAX_PROFILE_IMAGE_LENGTH) {
+    return "Ukuran foto profil terlalu besar setelah diproses. Gunakan gambar lain.";
+  }
+
+  return null;
+}
 
 /**
  * Ambil profil user yang sedang login.
@@ -33,6 +57,7 @@ export async function getProfile(): Promise<ProfileData | null> {
   const dasar: ProfileData = {
     ...session,
     email: "",
+    fotoProfil: "",
     roleLabel: roleLabel[session.role],
   };
 
@@ -42,7 +67,7 @@ export async function getProfile(): Promise<ProfileData | null> {
     const user = await User.findOne({
       username: session.username,
     })
-      .select("nama username email role")
+      .select("nama username email fotoProfil role")
       .lean();
 
     if (!user) {
@@ -55,12 +80,33 @@ export async function getProfile(): Promise<ProfileData | null> {
       username: user.username,
       role: user.role,
       email: user.email ?? "",
+      fotoProfil: user.fotoProfil ?? "",
       roleLabel: roleLabel[user.role],
     };
   } catch (error) {
     console.error("GET PROFILE ERROR:", error);
 
     return dasar;
+  }
+}
+
+export async function getCurrentUserFotoProfil(): Promise<string> {
+  const session = await getSession();
+  if (!session) return "";
+
+  try {
+    await connectDB();
+
+    const user = await User.findOne({
+      username: session.username,
+    })
+      .select("fotoProfil")
+      .lean();
+
+    return user?.fotoProfil ?? "";
+  } catch (error) {
+    console.error("GET AVATAR ERROR:", error);
+    return "";
   }
 }
 
@@ -75,9 +121,9 @@ export async function updateProfile(formData: FormData) {
   }
 
   const nama = String(formData.get("nama") || "").trim();
-  const email = String(formData.get("email") || "")
-    .trim()
-    .toLowerCase();
+  const email = normalizeEmail(String(formData.get("email") || ""));
+  const hasFotoField = formData.has("fotoProfil");
+  const fotoProfil = String(formData.get("fotoProfil") || "").trim();
 
   if (!nama) {
     return {
@@ -86,27 +132,57 @@ export async function updateProfile(formData: FormData) {
     };
   }
 
-  if (email && !email.includes("@")) {
-    return {
-      success: false,
-      message: "Format email tidak valid.",
-    };
+  if (email) {
+    const emailError = validateEmailByRole(email, session.role);
+    if (emailError) {
+      return {
+        success: false,
+        message: emailError,
+      };
+    }
+  }
+
+  if (hasFotoField && fotoProfil) {
+    const imageError = validateProfileImage(fotoProfil);
+    if (imageError) {
+      return {
+        success: false,
+        message: imageError,
+      };
+    }
   }
 
   try {
     await connectDB();
 
+    const updateSet: {
+      nama: string;
+      email?: string;
+      fotoProfil?: string;
+    } = {
+      nama,
+      email: email || undefined,
+    };
+
+    const updateUnset: Record<string, 1> = {};
+
+    if (hasFotoField) {
+      if (fotoProfil) {
+        updateSet.fotoProfil = fotoProfil;
+      } else {
+        updateUnset.fotoProfil = 1;
+      }
+    }
+
     const updated = await User.findOneAndUpdate(
       { username: session.username },
       {
-        nama,
-        email: email || undefined,
+        $set: updateSet,
+        ...(Object.keys(updateUnset).length > 0 && { $unset: updateUnset }),
       },
       { new: true }
     );
 
-    // Sesi selalu diperbarui supaya nama di header ikut berubah,
-    // walaupun akun belum ada di database.
     const cookieStore = await cookies();
 
     const sessionBaru = {
@@ -128,6 +204,7 @@ export async function updateProfile(formData: FormData) {
       }
     );
 
+    revalidatePath(`/${rolePath[session.role]}`, "layout");
     revalidatePath(`/${rolePath[session.role]}/profile`);
 
     return {
@@ -137,6 +214,9 @@ export async function updateProfile(formData: FormData) {
         : "Nama profil berhasil diperbarui.",
       nama: sessionBaru.nama,
       email,
+      fotoProfil: hasFotoField
+        ? updated?.fotoProfil ?? fotoProfil
+        : updated?.fotoProfil ?? "",
     };
   } catch (error) {
     console.error("UPDATE PROFILE ERROR:", error);

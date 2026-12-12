@@ -17,6 +17,7 @@ export interface IUser {
   nip?: string;
   kelas?: string;
   jurusan?: string;
+  fotoProfil?: string;
   aktif: boolean;
   createdAt?: Date;
   updatedAt?: Date;
@@ -79,6 +80,10 @@ const UserSchema = new Schema<IUser>(
     jurusan: {
       type: String,
       trim: true,
+    },
+
+    fotoProfil: {
+      type: String,
     },
 
     aktif: {

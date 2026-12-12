@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getSession } from "../../lib/auth";
+import { getCurrentUserFotoProfil } from "../actions/profile";
 import RoleLayout, { MenuItem } from "../components/RoleLayout";
 
 const ADMIN_MENU: MenuItem[] = [
@@ -30,6 +31,8 @@ export default async function AdminLayout({
     redirect(`/${session.role}/dashboard`);
   }
 
+  const fotoProfil = await getCurrentUserFotoProfil();
+
   return (
     <RoleLayout
       role="admin"
@@ -40,6 +43,7 @@ export default async function AdminLayout({
       user={{
         nama: session.nama,
         roleLabel: "Administrator",
+        fotoProfil,
       }}
       menuItems={ADMIN_MENU}
     >

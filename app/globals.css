@@ -7478,3 +7478,156 @@ table.dashboard-table tbody tr:hover {
   border-color: #dc2626 !important;
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
 }
+
+/* =========================================================
+   PROFILE PHOTO UPLOAD & AVATAR IMAGES (ALL ROLES)
+   ========================================================= */
+
+.profile-avatar-section {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.profile-avatar-wrap {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+}
+
+.profile-large-avatar {
+  overflow: hidden;
+}
+
+.profile-avatar-img,
+.role-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: inherit;
+}
+
+.admin-user-avatar,
+.guru-user-avatar,
+.siswa-user-avatar,
+.kurikulum-user-avatar,
+.kepsek-user-avatar {
+  overflow: hidden;
+  padding: 0;
+}
+
+.profile-avatar-cam-btn {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: #1261d6;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(18, 97, 214, 0.3);
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.profile-avatar-cam-btn:hover:not(:disabled) {
+  background: #0e4db0;
+  transform: scale(1.06);
+}
+
+.profile-avatar-cam-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.profile-avatar-cam-btn .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.profile-file-input {
+  display: none;
+}
+
+.profile-avatar-info {
+  display: grid;
+  gap: 4px;
+}
+
+.profile-avatar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.profile-photo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid #d5dfec;
+  border-radius: 8px;
+  background: #f5f9ff;
+  color: #1261d6;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.profile-photo-btn:hover:not(:disabled) {
+  background: #e8f1ff;
+  border-color: #1261d6;
+}
+
+.profile-photo-btn.is-danger {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #dc2626;
+}
+
+.profile-photo-btn.is-danger:hover:not(:disabled) {
+  background: #fee2e2;
+  border-color: #dc2626;
+}
+
+.profile-photo-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.profile-photo-btn .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.profile-photo-hint {
+  color: #64748b;
+  font-size: 11.5px;
+}
+
+@media (max-width: 560px) {
+  .profile-avatar-section {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .profile-avatar-actions {
+    width: 100%;
+  }
+
+  .profile-photo-btn {
+    min-height: 38px;
+  }
+}
