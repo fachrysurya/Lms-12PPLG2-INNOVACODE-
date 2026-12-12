@@ -1,7 +1,12 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "../../components/Icon";
+import {
+  filterMapelUntukKelas,
+  type KelasFilterable,
+  type MapelFilterable,
+} from "../../../lib/akademik";
 import {
   FailedQuestionBlock,
   ImportedQuestionType,
@@ -104,6 +109,30 @@ export default function ImportSoalPanel({
   const [deskripsi, setDeskripsi] = useState("");
   const [durasi, setDurasi] = useState(60);
   const [bobotMassal, setBobotMassal] = useState("2");
+  const [kelasList, setKelasList] = useState<KelasFilterable[]>([]);
+  const [mapelList, setMapelList] = useState<MapelFilterable[]>([]);
+
+  useEffect(() => {
+    Promise.all([
+      fetch("/api/admin/kelas", { cache: "no-store" }).then((r) => r.json()),
+      fetch("/api/admin/mata-pelajaran", { cache: "no-store" }).then((r) =>
+        r.json()
+      ),
+    ])
+      .then(([kelasData, mapelData]) => {
+        if (kelasData?.success && Array.isArray(kelasData.kelas)) {
+          setKelasList(kelasData.kelas);
+        }
+        if (mapelData?.success && Array.isArray(mapelData.data)) {
+          setMapelList(mapelData.data);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const mapelOptions = useMemo(() => {
+    return filterMapelUntukKelas(mapelList, kelasList, kelas);
+  }, [mapelList, kelasList, kelas]);
 
   const stats = useMemo(() => {
     const totalBerhasil = soalList.length;
@@ -943,23 +972,45 @@ K>: B`}</pre>
                   </div>
 
                   <div className="form-group">
-                    <label>Mata Pelajaran *</label>
-                    <input
-                      type="text"
-                      value={mataPelajaran}
-                      onChange={(e) => setMataPelajaran(e.target.value)}
-                      placeholder="Contoh: Pemrograman Web"
-                    />
+                    <label>Kelas *</label>
+                    {kelasList.length > 0 ? (
+                      <select
+                        value={kelas}
+                        onChange={(e) => {
+                          setKelas(e.target.value);
+                          setMataPelajaran("");
+                        }}
+                      >
+                        <option value="">Pilih Kelas</option>
+                        {kelasList.map((k) => (
+                          <option key={k.namaKelas} value={k.namaKelas}>
+                            {k.namaKelas} ({k.programKelas || "Reguler"})
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        value={kelas}
+                        onChange={(e) => setKelas(e.target.value)}
+                        placeholder="Contoh: XII PPLG Reguler 1"
+                      />
+                    )}
                   </div>
 
                   <div className="form-group">
-                    <label>Kelas *</label>
-                    <input
-                      type="text"
-                      value={kelas}
-                      onChange={(e) => setKelas(e.target.value)}
-                      placeholder="Contoh: XII PPLG 2"
-                    />
+                    <label>Mata Pelajaran *</label>
+                    <select
+                      value={mataPelajaran}
+                      onChange={(e) => setMataPelajaran(e.target.value)}
+                    >
+                      <option value="">Pilih Mata Pelajaran</option>
+                      {mapelOptions.map((namaMapel) => (
+                        <option key={namaMapel} value={namaMapel}>
+                          {namaMapel}
+                        </option>
+                      ))}
+                    </select>
                   </div>
 
                   <div className="form-group">

@@ -5,19 +5,26 @@ import { useEffect, useState } from "react";
 import Icon from "../../components/Icon";
 
 import {
+  DAFTAR_JURUSAN,
+  DAFTAR_PROGRAM_KELAS,
+  DAFTAR_TINGKAT,
+  LABEL_JURUSAN,
+  normalizeJurusan,
+  type JurusanCode,
+} from "../../../lib/akademik";
+
+import {
   createKelas,
   updateKelas,
   deleteKelas,
 } from "./actions";
-
-const DAFTAR_JURUSAN = ["RPL", "DKV", "MPLB", "TJKT", "BDR"];
-const DAFTAR_TINGKAT = ["X", "XI", "XII"];
 
 type Kelas = {
   _id: string;
   namaKelas: string;
   tingkat: string;
   jurusan: string;
+  programKelas?: string;
   waliKelas: string;
   aktif: boolean;
 };
@@ -27,6 +34,7 @@ export default function ManajemenKelasPage() {
   const [loading, setLoading] = useState(true);
   const [selectedJurusan, setSelectedJurusan] = useState("");
   const [selectedTingkat, setSelectedTingkat] = useState("");
+  const [selectedProgramFilter, setSelectedProgramFilter] = useState("");
   const [selectedKelasId, setSelectedKelasId] = useState("");
   const [siswaKelas, setSiswaKelas] = useState<string[]>([]);
   const [loadingSiswa, setLoadingSiswa] = useState(false);
@@ -35,6 +43,11 @@ export default function ManajemenKelasPage() {
 
   const [editingKelas, setEditingKelas] =
     useState<Kelas | null>(null);
+  const [formJurusan, setFormJurusan] = useState<string>("PPLG");
+  const [formTingkat, setFormTingkat] = useState<string>("X");
+  const [formProgram, setFormProgram] = useState<string>("Reguler");
+  const [formNamaKelas, setFormNamaKelas] = useState<string>("");
+  const [namaKelasManual, setNamaKelasManual] = useState(false);
 
   const [message, setMessage] = useState("");
 
@@ -96,14 +109,33 @@ export default function ManajemenKelasPage() {
     void Promise.resolve().then(loadKelas);
   }, []);
 
+  function buildDefaultNamaKelas(
+    tingkat: string,
+    jurusan: string,
+    program: string
+  ) {
+    if (!tingkat || !jurusan) return "";
+    return `${tingkat} ${jurusan} ${program} 1`;
+  }
+
   function openCreateForm() {
     setEditingKelas(null);
+    setFormJurusan("PPLG");
+    setFormTingkat("X");
+    setFormProgram("Reguler");
+    setFormNamaKelas("X PPLG Reguler 1");
+    setNamaKelasManual(false);
     setShowForm(true);
     setMessage("");
   }
 
   function openEditForm(item: Kelas) {
     setEditingKelas(item);
+    setFormJurusan(normalizeJurusan(item.jurusan));
+    setFormTingkat(item.tingkat);
+    setFormProgram(item.programKelas || "Reguler");
+    setFormNamaKelas(item.namaKelas);
+    setNamaKelasManual(true);
     setShowForm(true);
     setMessage("");
   }
@@ -169,8 +201,10 @@ export default function ManajemenKelasPage() {
 
   const kelasTersedia = kelas.filter(
     (item) =>
-      item.jurusan === selectedJurusan &&
-      item.tingkat === selectedTingkat
+      normalizeJurusan(item.jurusan) === selectedJurusan &&
+      item.tingkat === selectedTingkat &&
+      (!selectedProgramFilter ||
+        (item.programKelas || "Reguler") === selectedProgramFilter)
   );
 
   return (
@@ -233,7 +267,9 @@ export default function ManajemenKelasPage() {
             <strong>
               {
                 new Set(
-                  kelas.map((item) => item.jurusan)
+                  kelas
+                    .map((item) => normalizeJurusan(item.jurusan))
+                    .filter(Boolean)
                 ).size
               }
             </strong>
@@ -303,36 +339,57 @@ export default function ManajemenKelasPage() {
             </select>
           </div>
 
-          <div className="form-group">
-            <label htmlFor="filter-nama-kelas">Nama Kelas</label>
-            <select
-              id="filter-nama-kelas"
-              value={selectedKelasId}
-              onChange={(event) => {
-                const kelasId = event.target.value;
-                setSelectedKelasId(kelasId);
-                if (kelasId) {
-                  void loadSiswaKelas(kelasId);
-                } else {
+            <div className="form-group">
+              <label htmlFor="filter-program">Program Kelas</label>
+              <select
+                id="filter-program"
+                value={selectedProgramFilter}
+                onChange={(event) => {
+                  setSelectedProgramFilter(event.target.value);
+                  setSelectedKelasId("");
                   setSiswaKelas([]);
-                }
-              }}
-              disabled={!selectedJurusan || !selectedTingkat}
-            >
-              <option value="">
-                {!selectedJurusan || !selectedTingkat
-                  ? "Pilih jurusan dan tingkat terlebih dahulu"
-                  : kelasTersedia.length
-                    ? "Pilih Nama Kelas"
-                    : "Belum ada kelas untuk jurusan dan tingkat ini"}
-              </option>
-              {kelasTersedia.map((item) => (
-                <option key={item._id} value={item._id}>
-                  {item.namaKelas}
+                }}
+                disabled={!selectedJurusan || !selectedTingkat}
+              >
+                <option value="">Semua Program (Reguler & Plus)</option>
+                {DAFTAR_PROGRAM_KELAS.map((program) => (
+                  <option key={`program-${program}`} value={program}>
+                    {program}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="filter-nama-kelas">Nama Kelas</label>
+              <select
+                id="filter-nama-kelas"
+                value={selectedKelasId}
+                onChange={(event) => {
+                  const kelasId = event.target.value;
+                  setSelectedKelasId(kelasId);
+                  if (kelasId) {
+                    void loadSiswaKelas(kelasId);
+                  } else {
+                    setSiswaKelas([]);
+                  }
+                }}
+                disabled={!selectedJurusan || !selectedTingkat}
+              >
+                <option value="">
+                  {!selectedJurusan || !selectedTingkat
+                    ? "Pilih jurusan dan tingkat terlebih dahulu"
+                    : kelasTersedia.length
+                      ? "Pilih Nama Kelas"
+                      : "Belum ada kelas untuk filter ini"}
                 </option>
-              ))}
-            </select>
-          </div>
+                {kelasTersedia.map((item) => (
+                  <option key={item._id} value={item._id}>
+                    {item.namaKelas} ({item.programKelas || "Reguler"})
+                  </option>
+                ))}
+              </select>
+            </div>
         </div>
 
         {selectedKelasId && (
@@ -419,17 +476,28 @@ export default function ManajemenKelasPage() {
             )}
 
             <div className="form-group">
-              <label>Nama Kelas</label>
+              <label>Jurusan</label>
 
-              <input
-                type="text"
-                name="namaKelas"
-                defaultValue={
-                  editingKelas?.namaKelas || ""
-                }
-                placeholder="Contoh: XII RPL 1"
+              <select
+                name="jurusan"
+                value={formJurusan}
+                onChange={(event) => {
+                  const nextJurusan = event.target.value;
+                  setFormJurusan(nextJurusan);
+                  if (!namaKelasManual) {
+                    setFormNamaKelas(
+                      buildDefaultNamaKelas(formTingkat, nextJurusan, formProgram)
+                    );
+                  }
+                }}
                 required
-              />
+              >
+                {DAFTAR_JURUSAN.map((jur) => (
+                  <option key={`form-jur-${jur}`} value={jur}>
+                    {LABEL_JURUSAN[jur as JurusanCode]}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="form-group">
@@ -437,39 +505,63 @@ export default function ManajemenKelasPage() {
 
               <select
                 name="tingkat"
-                defaultValue={
-                  editingKelas?.tingkat || ""
-                }
+                value={formTingkat}
+                onChange={(event) => {
+                  const nextTingkat = event.target.value;
+                  setFormTingkat(nextTingkat);
+                  if (!namaKelasManual) {
+                    setFormNamaKelas(
+                      buildDefaultNamaKelas(nextTingkat, formJurusan, formProgram)
+                    );
+                  }
+                }}
                 required
               >
-                <option value="">
-                  Pilih Tingkat
-                </option>
-
-                <option value="X">
-                  X
-                </option>
-
-                <option value="XI">
-                  XI
-                </option>
-
-                <option value="XII">
-                  XII
-                </option>
+                {DAFTAR_TINGKAT.map((tingkat) => (
+                  <option key={`form-tingkat-${tingkat}`} value={tingkat}>
+                    {tingkat}
+                  </option>
+                ))}
               </select>
             </div>
 
             <div className="form-group">
-              <label>Jurusan</label>
+              <label>Program Kelas</label>
+
+              <select
+                name="programKelas"
+                value={formProgram}
+                onChange={(event) => {
+                  const nextProgram = event.target.value;
+                  setFormProgram(nextProgram);
+                  if (!namaKelasManual) {
+                    setFormNamaKelas(
+                      buildDefaultNamaKelas(formTingkat, formJurusan, nextProgram)
+                    );
+                  }
+                }}
+                required
+              >
+                {DAFTAR_PROGRAM_KELAS.map((program) => (
+                  <option key={`form-prog-${program}`} value={program}>
+                    Kelas {program}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label>Nama Kelas</label>
 
               <input
                 type="text"
-                name="jurusan"
-                defaultValue={
-                  editingKelas?.jurusan || ""
-                }
-                placeholder="Contoh: RPL"
+                name="namaKelas"
+                value={formNamaKelas}
+                onChange={(event) => {
+                  setFormNamaKelas(event.target.value);
+                  setNamaKelasManual(true);
+                }}
+                placeholder="Contoh: XII PPLG Reguler 1"
                 required
               />
             </div>
@@ -523,6 +615,7 @@ export default function ManajemenKelasPage() {
                 <th>Nama Kelas</th>
                 <th>Tingkat</th>
                 <th>Jurusan</th>
+                <th>Program</th>
                 <th>Wali Kelas</th>
                 <th>Status</th>
                 <th>Action</th>
@@ -533,7 +626,7 @@ export default function ManajemenKelasPage() {
               {loading ? (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={8}
                     className="empty-table"
                   >
                     Memuat data...
@@ -542,7 +635,7 @@ export default function ManajemenKelasPage() {
               ) : kelas.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={8}
                     className="empty-table"
                   >
                     Belum ada data kelas.
@@ -556,19 +649,25 @@ export default function ManajemenKelasPage() {
                     </td>
 
                     <td>
-                      {item.namaKelas}
+                      {item.namaKelas || "-"}
                     </td>
 
                     <td>
-                      {item.tingkat}
+                      {item.tingkat || "-"}
                     </td>
 
                     <td>
-                      {item.jurusan}
+                      {normalizeJurusan(item.jurusan) || "-"}
                     </td>
 
                     <td>
-                      {item.waliKelas}
+                      <span className="role-badge">
+                        {item.programKelas || "Reguler"}
+                      </span>
+                    </td>
+
+                    <td>
+                      {item.waliKelas || "-"}
                     </td>
 
                     <td>

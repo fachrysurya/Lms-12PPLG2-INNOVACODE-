@@ -5,8 +5,8 @@ import {
   normalizeEmail,
   validateEmailByRole,
 } from "../../../lib/emailValidation";
+import { findMatchingKelas } from "../../../lib/kelasLookup";
 import { connectDB } from "../../../lib/mongodb";
-import Kelas from "../../../models/Kelas";
 import Siswa from "../../../models/Siswa";
 
 type SiswaData = {
@@ -60,11 +60,7 @@ export async function createSiswa(formData: FormData) {
       };
     }
 
-    const kelas = await Kelas.findOne({
-      _id: kelasId,
-      jurusan,
-      tingkat,
-    });
+    const kelas = await findMatchingKelas(kelasId, jurusan, tingkat);
 
     if (!kelas) {
       return {
@@ -178,11 +174,7 @@ export async function updateSiswa(formData: FormData) {
       };
     }
 
-    const kelas = await Kelas.findOne({
-      _id: kelasId,
-      jurusan,
-      tingkat,
-    });
+    const kelas = await findMatchingKelas(kelasId, jurusan, tingkat);
 
     if (!kelas) {
       return {

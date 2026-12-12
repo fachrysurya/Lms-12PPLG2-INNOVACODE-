@@ -4,6 +4,7 @@ export interface IKelas {
   namaKelas: string;
   tingkat: string;
   jurusan: string;
+  programKelas: string;
   waliKelas: string;
   aktif: boolean;
   createdAt?: Date;
@@ -28,6 +29,13 @@ const KelasSchema = new Schema<IKelas>(
       type: String,
       required: true,
       trim: true,
+    },
+
+    programKelas: {
+      type: String,
+      required: true,
+      trim: true,
+      default: "Reguler",
     },
 
     waliKelas: {

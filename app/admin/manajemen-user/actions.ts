@@ -6,8 +6,8 @@ import {
   normalizeEmail,
   validateEmailByRole,
 } from "../../../lib/emailValidation";
+import { findMatchingKelas } from "../../../lib/kelasLookup";
 import { connectDB } from "../../../lib/mongodb";
-import Kelas from "../../../models/Kelas";
 import User from "../../../models/User";
 
 type UserRole =
@@ -118,8 +118,8 @@ export async function createUser(formData: FormData) {
     }
 
     const kelas =
-      role === "siswa" && kelasId && jurusan && tingkat
-        ? await Kelas.findOne({ _id: kelasId, jurusan, tingkat })
+      role === "siswa"
+        ? await findMatchingKelas(kelasId, jurusan, tingkat)
         : null;
 
     if (role === "siswa" && !kelas) {
@@ -236,8 +236,8 @@ export async function updateUser(formData: FormData) {
     }
 
     const kelas =
-      role === "siswa" && kelasId && jurusan && tingkat
-        ? await Kelas.findOne({ _id: kelasId, jurusan, tingkat })
+      role === "siswa"
+        ? await findMatchingKelas(kelasId, jurusan, tingkat)
         : null;
 
     if (role === "siswa" && !kelas) {

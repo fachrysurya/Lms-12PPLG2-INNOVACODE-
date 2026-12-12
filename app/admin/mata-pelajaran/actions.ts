@@ -2,129 +2,132 @@
 
 import { revalidatePath } from "next/cache";
 import { connectDB } from "../../../lib/mongodb";
+import {
+  buildKodeMapel,
+  findMasterMapel,
+  normalizeJurusan,
+} from "../../../lib/akademik";
 import MataPelajaran from "../../../models/MataPelajaran";
 
 type MataPelajaranData = {
   namaMapel: string;
   kodeMapel: string;
   kelompok: string;
+  jurusan: string;
+  programKelas: string;
   guruPengampu: string;
 };
 
-export async function createMataPelajaran(
-  formData: FormData
-) {
+export async function createMataPelajaran(formData: FormData) {
   try {
     await connectDB();
 
-    const namaMapel = String(
-      formData.get("namaMapel") || ""
+    const namaMapel = String(formData.get("namaMapel") || "").trim();
+    const kelompok = String(formData.get("kelompok") || "").trim();
+    const jurusan = normalizeJurusan(
+      String(formData.get("jurusan") || "Semua Jurusan")
+    );
+    const programKelas = String(
+      formData.get("programKelas") || "Reguler & Plus"
     ).trim();
+    const guruPengampu = String(formData.get("guruPengampu") || "").trim();
 
-    const kodeMapel = String(
-      formData.get("kodeMapel") || ""
-    )
-      .trim()
-      .toUpperCase();
-
-    const kelompok = String(
-      formData.get("kelompok") || ""
-    ).trim();
-
-    const guruPengampu = String(
-      formData.get("guruPengampu") || ""
-    ).trim();
-
-    if (
-      !namaMapel ||
-      !kodeMapel ||
-      !kelompok ||
-      !guruPengampu
-    ) {
+    if (!namaMapel || !kelompok || !jurusan || !programKelas || !guruPengampu) {
       return {
         success: false,
         message: "Semua data wajib diisi.",
       };
     }
 
-    const existingMapel =
-      await MataPelajaran.findOne({
-        $or: [
-          { namaMapel },
-          { kodeMapel },
-        ],
-      });
+    const masterMapel = findMasterMapel({
+      namaMapel,
+      jurusan,
+      kelompok,
+      programKelas,
+    });
+
+    if (!masterMapel) {
+      return {
+        success: false,
+        message:
+          "Mata pelajaran harus dipilih dari daftar resmi sesuai jurusan, kelompok, dan program kelas.",
+      };
+    }
+
+    const kodeMapel = buildKodeMapel({
+      master: masterMapel,
+      jurusan,
+      programKelas,
+    });
+
+    const existingMapel = await MataPelajaran.findOne({
+      $or: [
+        { kodeMapel },
+        {
+          namaMapel: masterMapel.namaMapel,
+          jurusan,
+          programKelas,
+        },
+      ],
+    });
 
     if (existingMapel) {
       return {
         success: false,
         message:
-          "Nama atau kode mata pelajaran sudah digunakan.",
+          "Mata pelajaran untuk jurusan dan program kelas tersebut sudah tersedia.",
       };
     }
 
     await MataPelajaran.create({
-      namaMapel,
+      namaMapel: masterMapel.namaMapel,
       kodeMapel,
-      kelompok,
+      kelompok: masterMapel.kelompok,
+      jurusan,
+      programKelas,
       guruPengampu,
       aktif: true,
     });
 
     revalidatePath("/admin/mata-pelajaran");
+    revalidatePath("/kurikulum/mata-pelajaran");
+    revalidatePath("/kepala-sekolah/mata-pelajaran");
 
     return {
       success: true,
-      message:
-        "Mata pelajaran berhasil ditambahkan.",
+      message: "Mata pelajaran berhasil ditambahkan.",
     };
   } catch (error) {
-    console.error(
-      "CREATE MATA PELAJARAN ERROR:",
-      error
-    );
+    console.error("CREATE MATA PELAJARAN ERROR:", error);
 
     return {
       success: false,
-      message:
-        "Gagal menambahkan mata pelajaran.",
+      message: "Gagal menambahkan mata pelajaran.",
     };
   }
 }
 
-export async function updateMataPelajaran(
-  formData: FormData
-) {
+export async function updateMataPelajaran(formData: FormData) {
   try {
     await connectDB();
 
-    const id = String(
-      formData.get("id") || ""
+    const id = String(formData.get("id") || "");
+    const namaMapel = String(formData.get("namaMapel") || "").trim();
+    const kelompok = String(formData.get("kelompok") || "").trim();
+    const jurusan = normalizeJurusan(
+      String(formData.get("jurusan") || "Semua Jurusan")
     );
-
-    const namaMapel = String(
-      formData.get("namaMapel") || ""
+    const programKelas = String(
+      formData.get("programKelas") || "Reguler & Plus"
     ).trim();
-
-    const kodeMapel = String(
-      formData.get("kodeMapel") || ""
-    )
-      .trim()
-      .toUpperCase();
-
-    const kelompok = String(
-      formData.get("kelompok") || ""
-    ).trim();
-
-    const guruPengampu = String(
-      formData.get("guruPengampu") || ""
-    ).trim();
+    const guruPengampu = String(formData.get("guruPengampu") || "").trim();
 
     if (
       !id ||
       !namaMapel ||
-      !kodeMapel ||
       !kelompok ||
+      !jurusan ||
+      !programKelas ||
       !guruPengampu
     ) {
       return {
@@ -133,116 +136,121 @@ export async function updateMataPelajaran(
       };
     }
 
-    const existingMapel =
-      await MataPelajaran.findOne({
-        $or: [
-          { namaMapel },
-          { kodeMapel },
-        ],
-        _id: {
-          $ne: id,
+    const masterMapel = findMasterMapel({
+      namaMapel,
+      jurusan,
+      kelompok,
+      programKelas,
+    });
+
+    if (!masterMapel) {
+      return {
+        success: false,
+        message:
+          "Mata pelajaran harus dipilih dari daftar resmi sesuai jurusan, kelompok, dan program kelas.",
+      };
+    }
+
+    const kodeMapel = buildKodeMapel({
+      master: masterMapel,
+      jurusan,
+      programKelas,
+    });
+
+    const existingMapel = await MataPelajaran.findOne({
+      $or: [
+        { kodeMapel },
+        {
+          namaMapel: masterMapel.namaMapel,
+          jurusan,
+          programKelas,
         },
-      });
+      ],
+      _id: { $ne: id },
+    });
 
     if (existingMapel) {
       return {
         success: false,
         message:
-          "Nama atau kode mata pelajaran sudah digunakan.",
+          "Mata pelajaran untuk jurusan dan program kelas tersebut sudah tersedia.",
       };
     }
 
     const updateData: MataPelajaranData = {
-      namaMapel,
+      namaMapel: masterMapel.namaMapel,
       kodeMapel,
-      kelompok,
+      kelompok: masterMapel.kelompok,
+      jurusan,
+      programKelas,
       guruPengampu,
     };
 
-    const updatedMapel =
-      await MataPelajaran.findByIdAndUpdate(
-        id,
-        updateData,
-        {
-          new: true,
-        }
-      );
+    const updatedMapel = await MataPelajaran.findByIdAndUpdate(id, updateData, {
+      new: true,
+    });
 
     if (!updatedMapel) {
       return {
         success: false,
-        message:
-          "Mata pelajaran tidak ditemukan.",
+        message: "Mata pelajaran tidak ditemukan.",
       };
     }
 
     revalidatePath("/admin/mata-pelajaran");
+    revalidatePath("/kurikulum/mata-pelajaran");
+    revalidatePath("/kepala-sekolah/mata-pelajaran");
 
     return {
       success: true,
-      message:
-        "Mata pelajaran berhasil diperbarui.",
+      message: "Mata pelajaran berhasil diperbarui.",
     };
   } catch (error) {
-    console.error(
-      "UPDATE MATA PELAJARAN ERROR:",
-      error
-    );
+    console.error("UPDATE MATA PELAJARAN ERROR:", error);
 
     return {
       success: false,
-      message:
-        "Gagal memperbarui mata pelajaran.",
+      message: "Gagal memperbarui mata pelajaran.",
     };
   }
 }
 
-export async function deleteMataPelajaran(
-  formData: FormData
-) {
+export async function deleteMataPelajaran(formData: FormData) {
   try {
     await connectDB();
 
-    const id = String(
-      formData.get("id") || ""
-    );
+    const id = String(formData.get("id") || "");
 
     if (!id) {
       return {
         success: false,
-        message:
-          "ID mata pelajaran tidak ditemukan.",
+        message: "ID mata pelajaran tidak ditemukan.",
       };
     }
 
-    const deletedMapel =
-      await MataPelajaran.findByIdAndDelete(id);
+    const deletedMapel = await MataPelajaran.findByIdAndDelete(id);
 
     if (!deletedMapel) {
       return {
         success: false,
-        message:
-          "Mata pelajaran tidak ditemukan.",
+        message: "Mata pelajaran tidak ditemukan.",
       };
     }
 
     revalidatePath("/admin/mata-pelajaran");
+    revalidatePath("/kurikulum/mata-pelajaran");
+    revalidatePath("/kepala-sekolah/mata-pelajaran");
 
     return {
       success: true,
-      message:
-        "Mata pelajaran berhasil dihapus.",
+      message: "Mata pelajaran berhasil dihapus.",
     };
   } catch (error) {
-    console.error(
-      "DELETE MATA PELAJARAN ERROR:",
-      error
-    );
+    console.error("DELETE MATA PELAJARAN ERROR:", error);
 
     return {
       success: false,
-      message:
-        "Gagal menghapus mata pelajaran.",
+      message: "Gagal menghapus mata pelajaran.",
     };
   }
 }

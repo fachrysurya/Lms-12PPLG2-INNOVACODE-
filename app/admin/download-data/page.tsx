@@ -76,6 +76,7 @@ const daftarData: JenisData[] = [
       { key: "namaKelas", label: "Nama Kelas" },
       { key: "tingkat", label: "Tingkat" },
       { key: "jurusan", label: "Jurusan" },
+      { key: "programKelas", label: "Program Kelas" },
       { key: "waliKelas", label: "Wali Kelas" },
       { key: "aktif", label: "Status" },
     ],
@@ -84,13 +85,15 @@ const daftarData: JenisData[] = [
     id: "mapel",
     nama: "Data Mata Pelajaran",
     deskripsi:
-      "Nama mapel, kode, kelompok, dan guru pengampu.",
+      "Nama mapel, kode, jurusan, program kelas, kelompok, dan guru pengampu.",
     icon: "book",
     endpoint: "/api/admin/mata-pelajaran",
     listKey: "data",
     kolom: [
       { key: "namaMapel", label: "Nama Mapel" },
       { key: "kodeMapel", label: "Kode" },
+      { key: "jurusan", label: "Jurusan" },
+      { key: "programKelas", label: "Program Kelas" },
       { key: "kelompok", label: "Kelompok" },
       {
         key: "guruPengampu",

@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
+import {
+  buildKodeMapel,
+  findMasterMapel,
+  normalizeJurusan,
+} from "@/lib/akademik";
 import MataPelajaran from "@/models/MataPelajaran";
 
 // GET - mengambil semua mata pelajaran
@@ -7,8 +12,26 @@ export async function GET() {
   try {
     await connectDB();
 
-    const data = await MataPelajaran.find().sort({
-      createdAt: -1,
+    const rows = await MataPelajaran.find({})
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const data = rows.map((raw) => {
+      const item = raw as unknown as Record<string, unknown>;
+      return {
+        ...item,
+        _id: raw._id.toString(),
+        namaMapel: String(item.namaMapel || item.nama_mapel || "").trim(),
+        kodeMapel: String(item.kodeMapel || "").trim(),
+        kelompok: String(item.kelompok || item.kategori || "Umum").trim(),
+        jurusan: normalizeJurusan(String(item.jurusan || "Semua Jurusan")),
+        programKelas: String(item.programKelas || "Reguler & Plus").trim(),
+        guruPengampu: String(item.guruPengampu || "").trim(),
+        aktif:
+          typeof item.aktif === "boolean"
+            ? item.aktif
+            : item.status === "aktif",
+      };
     });
 
     return NextResponse.json({
@@ -35,20 +58,18 @@ export async function POST(request: Request) {
 
     const body = await request.json();
 
-    const {
-      namaMapel,
-      kodeMapel,
-      kelompok,
-      guruPengampu,
-      aktif,
-    } = body;
+    const namaMapel = String(body.namaMapel || "").trim();
+    const kelompok = String(body.kelompok || "").trim();
+    const jurusan = normalizeJurusan(
+      String(body.jurusan || "Semua Jurusan")
+    );
+    const programKelas = String(
+      body.programKelas || "Reguler & Plus"
+    ).trim();
+    const guruPengampu = String(body.guruPengampu || "").trim();
+    const aktif = body.aktif ?? true;
 
-    if (
-      !namaMapel ||
-      !kodeMapel ||
-      !kelompok ||
-      !guruPengampu
-    ) {
+    if (!namaMapel || !kelompok || !jurusan || !programKelas || !guruPengampu) {
       return NextResponse.json(
         {
           success: false,
@@ -58,26 +79,60 @@ export async function POST(request: Request) {
       );
     }
 
+    const masterMapel = findMasterMapel({
+      namaMapel,
+      jurusan,
+      kelompok,
+      programKelas,
+    });
+
+    if (!masterMapel) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "Mata pelajaran harus dipilih dari daftar resmi sesuai jurusan, kelompok, dan program kelas",
+        },
+        { status: 400 }
+      );
+    }
+
+    const kodeMapel = buildKodeMapel({
+      master: masterMapel,
+      jurusan,
+      programKelas,
+    });
+
     const existing = await MataPelajaran.findOne({
-      kodeMapel: kodeMapel.toUpperCase(),
+      $or: [
+        { kodeMapel },
+        {
+          namaMapel: masterMapel.namaMapel,
+          jurusan,
+          programKelas,
+        },
+      ],
     });
 
     if (existing) {
       return NextResponse.json(
         {
           success: false,
-          message: "Kode mata pelajaran sudah digunakan",
+          message:
+            "Mata pelajaran untuk jurusan dan program kelas tersebut sudah tersedia",
         },
         { status: 400 }
       );
     }
 
     const data = await MataPelajaran.create({
-      namaMapel,
+      namaMapel: masterMapel.namaMapel,
       kodeMapel,
-      kelompok,
+      kelompok: masterMapel.kelompok,
+      jurusan,
+      programKelas,
       guruPengampu,
-      aktif: aktif ?? true,
+      aktif,
     });
 
     return NextResponse.json(
@@ -108,14 +163,17 @@ export async function PUT(request: Request) {
 
     const body = await request.json();
 
-    const {
-      id,
-      namaMapel,
-      kodeMapel,
-      kelompok,
-      guruPengampu,
-      aktif,
-    } = body;
+    const id = String(body.id || "");
+    const namaMapel = String(body.namaMapel || "").trim();
+    const kelompok = String(body.kelompok || "").trim();
+    const jurusan = normalizeJurusan(
+      String(body.jurusan || "Semua Jurusan")
+    );
+    const programKelas = String(
+      body.programKelas || "Reguler & Plus"
+    ).trim();
+    const guruPengampu = String(body.guruPengampu || "").trim();
+    const aktif = body.aktif ?? true;
 
     if (!id) {
       return NextResponse.json(
@@ -127,12 +185,7 @@ export async function PUT(request: Request) {
       );
     }
 
-    if (
-      !namaMapel ||
-      !kodeMapel ||
-      !kelompok ||
-      !guruPengampu
-    ) {
+    if (!namaMapel || !kelompok || !jurusan || !programKelas || !guruPengampu) {
       return NextResponse.json(
         {
           success: false,
@@ -142,8 +195,39 @@ export async function PUT(request: Request) {
       );
     }
 
+    const masterMapel = findMasterMapel({
+      namaMapel,
+      jurusan,
+      kelompok,
+      programKelas,
+    });
+
+    if (!masterMapel) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "Mata pelajaran harus dipilih dari daftar resmi sesuai jurusan, kelompok, dan program kelas",
+        },
+        { status: 400 }
+      );
+    }
+
+    const kodeMapel = buildKodeMapel({
+      master: masterMapel,
+      jurusan,
+      programKelas,
+    });
+
     const existing = await MataPelajaran.findOne({
-      kodeMapel: kodeMapel.toUpperCase(),
+      $or: [
+        { kodeMapel },
+        {
+          namaMapel: masterMapel.namaMapel,
+          jurusan,
+          programKelas,
+        },
+      ],
       _id: { $ne: id },
     });
 
@@ -151,7 +235,8 @@ export async function PUT(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          message: "Kode mata pelajaran sudah digunakan",
+          message:
+            "Mata pelajaran untuk jurusan dan program kelas tersebut sudah tersedia",
         },
         { status: 400 }
       );
@@ -160,11 +245,13 @@ export async function PUT(request: Request) {
     const data = await MataPelajaran.findByIdAndUpdate(
       id,
       {
-        namaMapel,
+        namaMapel: masterMapel.namaMapel,
         kodeMapel,
-        kelompok,
+        kelompok: masterMapel.kelompok,
+        jurusan,
+        programKelas,
         guruPengampu,
-        aktif: aktif ?? true,
+        aktif,
       },
       {
         new: true,

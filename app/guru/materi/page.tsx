@@ -3,6 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 
 import Icon from "../../components/Icon";
+import {
+  filterMapelUntukKelas,
+  type KelasFilterable,
+  type MapelFilterable,
+} from "../../../lib/akademik";
 
 import {
   createMateri,
@@ -48,11 +53,15 @@ function youtubeId(url: string): string | null {
 
 export default function GuruMateriPage() {
   const [daftar, setDaftar] = useState<Materi[]>([]);
+  const [kelasList, setKelasList] = useState<KelasFilterable[]>([]);
+  const [mapelList, setMapelList] = useState<MapelFilterable[]>([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
 
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Materi | null>(null);
+  const [selectedKelas, setSelectedKelas] = useState("");
+  const [selectedMapel, setSelectedMapel] = useState("");
 
   const [tipe, setTipe] = useState<TipeMateri>("teks");
   const [pdfData, setPdfData] = useState<{
@@ -66,16 +75,29 @@ export default function GuruMateriPage() {
 
   async function muat() {
     try {
-      const res = await fetch("/api/guru/materi", {
-        cache: "no-store",
-      });
+      const [res, kelasRes, mapelRes] = await Promise.all([
+        fetch("/api/guru/materi", { cache: "no-store" }),
+        fetch("/api/admin/kelas", { cache: "no-store" }),
+        fetch("/api/admin/mata-pelajaran", { cache: "no-store" }),
+      ]);
 
-      const data = await res.json();
+      const [data, kelasData, mapelData] = await Promise.all([
+        res.json(),
+        kelasRes.json(),
+        mapelRes.json(),
+      ]);
 
       if (data.success) {
         setDaftar(data.materi);
       } else {
         setMessage(data.message || "Gagal mengambil data materi.");
+      }
+
+      if (kelasData.success && Array.isArray(kelasData.kelas)) {
+        setKelasList(kelasData.kelas);
+      }
+      if (mapelData.success && Array.isArray(mapelData.data)) {
+        setMapelList(mapelData.data);
       }
     } catch (error) {
       console.error(error);
@@ -88,6 +110,29 @@ export default function GuruMateriPage() {
   useEffect(() => {
     void Promise.resolve().then(muat);
   }, []);
+
+  const mapelOptions = useMemo(() => {
+    const filtered = filterMapelUntukKelas(mapelList, kelasList, selectedKelas);
+    if (selectedMapel && !filtered.includes(selectedMapel)) {
+      return [selectedMapel, ...filtered];
+    }
+    return filtered;
+  }, [mapelList, kelasList, selectedKelas, selectedMapel]);
+
+  const kelasOptions = useMemo(() => {
+    const base = kelasList.map((k) => ({
+      namaKelas: k.namaKelas,
+      label: `${k.namaKelas} (${k.programKelas || "Reguler"})`,
+    }));
+    if (
+      selectedKelas &&
+      base.length > 0 &&
+      !base.some((k) => k.namaKelas === selectedKelas)
+    ) {
+      return [{ namaKelas: selectedKelas, label: selectedKelas }, ...base];
+    }
+    return base;
+  }, [kelasList, selectedKelas]);
 
   const hasil = useMemo(() => {
     return daftar.filter((item) => {
@@ -107,6 +152,8 @@ export default function GuruMateriPage() {
 
   function bukaTambah() {
     setEditing(null);
+    setSelectedKelas("");
+    setSelectedMapel("");
     setTipe("teks");
     setPdfData(null);
     setShowForm(true);
@@ -115,6 +162,8 @@ export default function GuruMateriPage() {
 
   function bukaEdit(item: Materi) {
     setEditing(item);
+    setSelectedKelas(item.kelas || "");
+    setSelectedMapel(item.mataPelajaran || "");
     setTipe(item.tipe);
     setPdfData(
       item.pdfUrl
@@ -303,25 +352,51 @@ export default function GuruMateriPage() {
             </div>
 
             <div className="form-group">
-              <label>Mata Pelajaran</label>
-              <input
-                type="text"
-                name="mataPelajaran"
-                defaultValue={editing?.mataPelajaran || ""}
-                placeholder="Contoh: Basis Data"
-                required
-              />
+              <label>Kelas</label>
+              {kelasOptions.length > 0 ? (
+                <select
+                  name="kelas"
+                  value={selectedKelas}
+                  onChange={(e) => {
+                    setSelectedKelas(e.target.value);
+                    setSelectedMapel("");
+                  }}
+                  required
+                >
+                  <option value="">Pilih Kelas</option>
+                  {kelasOptions.map((item) => (
+                    <option key={item.namaKelas} value={item.namaKelas}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type="text"
+                  name="kelas"
+                  value={selectedKelas}
+                  onChange={(e) => setSelectedKelas(e.target.value)}
+                  placeholder="Contoh: X PPLG Reguler 1"
+                  required
+                />
+              )}
             </div>
 
             <div className="form-group">
-              <label>Kelas</label>
-              <input
-                type="text"
-                name="kelas"
-                defaultValue={editing?.kelas || ""}
-                placeholder="Contoh: X RPL 1"
+              <label>Mata Pelajaran</label>
+              <select
+                name="mataPelajaran"
+                value={selectedMapel}
+                onChange={(e) => setSelectedMapel(e.target.value)}
                 required
-              />
+              >
+                <option value="">Pilih Mata Pelajaran</option>
+                {mapelOptions.map((namaMapel) => (
+                  <option key={namaMapel} value={namaMapel}>
+                    {namaMapel}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="form-group">
