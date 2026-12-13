@@ -6,7 +6,10 @@ import Tugas, {
   JenisTugas,
   ISoalIsian,
 } from "../../../models/Tugas";
-import { getSession } from "../../../lib/auth";
+import {
+  getAuthenticatedGuruContext,
+  isOwnedByGuru,
+} from "../../../lib/guruAuth";
 
 function bersihkan(value: FormDataEntryValue | null): string {
   return String(value || "").trim();
@@ -47,15 +50,20 @@ function parseSoal(raw: string): ISoalIsian[] {
 
 export async function createTugas(formData: FormData) {
   try {
-    await connectDB();
+    const guru = await getAuthenticatedGuruContext();
+    if (!guru) {
+      return {
+        success: false,
+        message: "Akses ditolak. Hanya guru aktif yang dapat menambah tugas.",
+      };
+    }
 
-    const session = await getSession();
+    await connectDB();
 
     const judul = bersihkan(formData.get("judul"));
     const deskripsi = bersihkan(formData.get("deskripsi"));
-    const mataPelajaran = bersihkan(
-      formData.get("mataPelajaran")
-    );
+    const submittedMapel = bersihkan(formData.get("mataPelajaran"));
+    const mataPelajaran = guru.mataPelajaran || submittedMapel;
     const kelas = bersihkan(formData.get("kelas"));
     const jenis = validJenis(bersihkan(formData.get("jenis")));
 
@@ -102,11 +110,13 @@ export async function createTugas(formData: FormData) {
       tenggat,
       poin: Number.isFinite(poin) ? poin : 100,
       soal,
-      guru: session?.nama || "",
+      guruId: guru.id,
+      guru: guru.nama,
       aktif: true,
     });
 
     revalidatePath("/guru/tugas");
+    revalidatePath("/siswa/tugas");
 
     return {
       success: true,
@@ -124,15 +134,22 @@ export async function createTugas(formData: FormData) {
 
 export async function updateTugas(formData: FormData) {
   try {
+    const guru = await getAuthenticatedGuruContext();
+    if (!guru) {
+      return {
+        success: false,
+        message: "Akses ditolak. Hanya guru aktif yang dapat mengubah tugas.",
+      };
+    }
+
     await connectDB();
 
     const id = bersihkan(formData.get("id"));
 
     const judul = bersihkan(formData.get("judul"));
     const deskripsi = bersihkan(formData.get("deskripsi"));
-    const mataPelajaran = bersihkan(
-      formData.get("mataPelajaran")
-    );
+    const submittedMapel = bersihkan(formData.get("mataPelajaran"));
+    const mataPelajaran = guru.mataPelajaran || submittedMapel;
     const kelas = bersihkan(formData.get("kelas"));
     const jenis = validJenis(bersihkan(formData.get("jenis")));
 
@@ -159,6 +176,24 @@ export async function updateTugas(formData: FormData) {
       };
     }
 
+    const existing = await Tugas.findById(id)
+      .select("guruId guru mataPelajaran")
+      .lean();
+
+    if (!existing) {
+      return {
+        success: false,
+        message: "Tugas tidak ditemukan.",
+      };
+    }
+
+    if (!isOwnedByGuru(existing, guru)) {
+      return {
+        success: false,
+        message: "Akses ditolak. Anda hanya dapat mengubah tugas Anda sendiri.",
+      };
+    }
+
     const updateData: Record<string, unknown> = {
       judul,
       deskripsi,
@@ -170,6 +205,8 @@ export async function updateTugas(formData: FormData) {
       tenggat,
       poin: Number.isFinite(poin) ? poin : 100,
       soal,
+      guruId: guru.id,
+      guru: guru.nama,
     };
 
     if (pdfUrl) {
@@ -177,20 +214,14 @@ export async function updateTugas(formData: FormData) {
       updateData.pdfNama = pdfNama || undefined;
     }
 
-    const updated = await Tugas.findByIdAndUpdate(
+    await Tugas.findByIdAndUpdate(
       id,
       updateData,
       { new: true }
     );
 
-    if (!updated) {
-      return {
-        success: false,
-        message: "Tugas tidak ditemukan.",
-      };
-    }
-
     revalidatePath("/guru/tugas");
+    revalidatePath("/siswa/tugas");
 
     return {
       success: true,
@@ -208,6 +239,14 @@ export async function updateTugas(formData: FormData) {
 
 export async function deleteTugas(formData: FormData) {
   try {
+    const guru = await getAuthenticatedGuruContext();
+    if (!guru) {
+      return {
+        success: false,
+        message: "Akses ditolak. Hanya guru aktif yang dapat menghapus tugas.",
+      };
+    }
+
     await connectDB();
 
     const id = bersihkan(formData.get("id"));
@@ -219,16 +258,28 @@ export async function deleteTugas(formData: FormData) {
       };
     }
 
-    const deleted = await Tugas.findByIdAndDelete(id);
+    const existing = await Tugas.findById(id)
+      .select("guruId guru mataPelajaran")
+      .lean();
 
-    if (!deleted) {
+    if (!existing) {
       return {
         success: false,
         message: "Tugas tidak ditemukan.",
       };
     }
 
+    if (!isOwnedByGuru(existing, guru)) {
+      return {
+        success: false,
+        message: "Akses ditolak. Anda hanya dapat menghapus tugas Anda sendiri.",
+      };
+    }
+
+    await Tugas.findByIdAndDelete(id);
+
     revalidatePath("/guru/tugas");
+    revalidatePath("/siswa/tugas");
 
     return {
       success: true,

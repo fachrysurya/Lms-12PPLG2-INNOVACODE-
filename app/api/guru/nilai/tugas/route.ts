@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
-import { getSession } from "../../../../../lib/auth";
+import {
+  buildGuruOwnershipFilter,
+  getAuthenticatedGuruContext,
+} from "../../../../../lib/guruAuth";
 import { connectDB } from "../../../../../lib/mongodb";
 import PengumpulanTugas from "../../../../../models/Pengumpulan";
 import Tugas from "../../../../../models/Tugas";
@@ -8,9 +11,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const session = await getSession();
+    const guru = await getAuthenticatedGuruContext();
 
-    if (!session || session.role !== "guru") {
+    if (!guru) {
       return NextResponse.json(
         {
           success: false,
@@ -22,7 +25,7 @@ export async function GET() {
 
     await connectDB();
 
-    const tugas = await Tugas.find({ guru: session.nama })
+    const tugas = await Tugas.find(buildGuruOwnershipFilter(guru))
       .select("judul mataPelajaran kelas soal.pertanyaan soal.kunciJawaban")
       .lean();
     const tugasPerId = new Map(

@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
-import { getSession } from "../../lib/auth";
-import { getCurrentUserFotoProfil } from "../actions/profile";
+import { getVerifiedLayoutUser } from "../actions/profile";
 import RoleLayout, { MenuItem } from "../components/RoleLayout";
 
 const KEPSEK_MENU: MenuItem[] = [
@@ -25,17 +24,11 @@ export default async function KepalaSekolahLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getSession();
+  const user = await getVerifiedLayoutUser("kepala-sekolah");
 
-  if (!session) {
-    redirect("/login");
+  if (user.redirectTo) {
+    redirect(user.redirectTo);
   }
-
-  if (session.role !== "kepala-sekolah") {
-    redirect(`/${session.role}/dashboard`);
-  }
-
-  const fotoProfil = await getCurrentUserFotoProfil();
 
   return (
     <RoleLayout
@@ -45,9 +38,9 @@ export default async function KepalaSekolahLayout({
       headerLabel="LEARNING MANAGEMENT SYSTEM"
       headerTitle="Dashboard Kepala Sekolah"
       user={{
-        nama: session.nama,
+        nama: user.nama,
         roleLabel: "Kepala Sekolah",
-        fotoProfil,
+        fotoProfil: user.fotoProfil,
       }}
       menuItems={KEPSEK_MENU}
     >

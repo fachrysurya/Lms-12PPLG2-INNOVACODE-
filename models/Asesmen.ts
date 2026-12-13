@@ -28,6 +28,7 @@ export interface IAsesmen {
   /** Total poin */
   poin: number;
   soal: ISoalAsesmen[];
+  guruId?: string;
   guru: string;
   aktif: boolean;
   createdAt?: Date;
@@ -127,6 +128,12 @@ const AsesmenSchema = new Schema<IAsesmen>(
     soal: {
       type: [SoalAsesmenSchema],
       default: [],
+    },
+
+    guruId: {
+      type: String,
+      trim: true,
+      default: "",
     },
 
     guru: {

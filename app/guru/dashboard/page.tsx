@@ -22,6 +22,7 @@ type DashboardGuruData = {
   success: boolean;
   message?: string;
   nama: string;
+  mataPelajaran?: string;
   ringkasan: {
     totalMateri: number;
     totalTugas: number;
@@ -131,9 +132,17 @@ export default function GuruDashboard() {
     <div className="guru-dashboard">
       <section className="guru-dashboard-welcome">
         <div>
-          <p className="guru-dashboard-eyebrow">RINGKASAN PEMBELAJARAN</p>
+          <p className="guru-dashboard-eyebrow">
+            {data?.mataPelajaran
+              ? `MATA PELAJARAN: ${data.mataPelajaran.toUpperCase()}`
+              : "RINGKASAN PEMBELAJARAN"}
+          </p>
           <h1>Selamat Datang, {data?.nama || "Guru"}</h1>
-          <p>Kelola materi, tugas, asesmen, dan pantau aktivitas siswa.</p>
+          <p>
+            {data?.mataPelajaran
+              ? `Kelola materi, tugas, dan asesmen khusus mata pelajaran ${data.mataPelajaran}.`
+              : "Kelola materi, tugas, asesmen, dan pantau aktivitas siswa."}
+          </p>
         </div>
         <button
           type="button"

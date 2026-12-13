@@ -21,6 +21,8 @@ import {
 
 type Guru = {
   _id: string;
+  userId?: string;
+  username?: string;
   nama: string;
   nip: string;
   email: string;
@@ -30,9 +32,11 @@ type Guru = {
 };
 
 type MapelOption = {
+  _id: string;
   namaMapel: string;
   jurusan: string;
   kelompok: string;
+  programKelas?: string;
 };
 
 export default function DataGuruPage() {
@@ -47,6 +51,8 @@ export default function DataGuruPage() {
   const [emailValue, setEmailValue] = useState("");
   const [emailError, setEmailError] = useState("");
   const [selectedMapel, setSelectedMapel] = useState("");
+  const [selectedMapelId, setSelectedMapelId] = useState("");
+  const [selectedAktif, setSelectedAktif] = useState(true);
 
   const [message, setMessage] = useState("");
 
@@ -77,11 +83,21 @@ export default function DataGuruPage() {
 
       if (mapelData.success && Array.isArray(mapelData.data)) {
         setDbMapel(
-          mapelData.data.map((m: { namaMapel?: string; jurusan?: string; kelompok?: string }) => ({
-            namaMapel: String(m.namaMapel || "").trim(),
-            jurusan: normalizeJurusan(String(m.jurusan || "Semua Jurusan")),
-            kelompok: String(m.kelompok || "Umum"),
-          }))
+          mapelData.data.map(
+            (m: {
+              _id?: string;
+              namaMapel?: string;
+              jurusan?: string;
+              kelompok?: string;
+              programKelas?: string;
+            }) => ({
+              _id: String(m._id || ""),
+              namaMapel: String(m.namaMapel || "").trim(),
+              jurusan: normalizeJurusan(String(m.jurusan || "Semua Jurusan")),
+              kelompok: String(m.kelompok || "Umum"),
+              programKelas: String(m.programKelas || "Reguler & Plus"),
+            })
+          )
         );
       }
     } catch (error) {
@@ -137,6 +153,8 @@ export default function DataGuruPage() {
     setEmailValue("");
     setEmailError("");
     setSelectedMapel("");
+    setSelectedMapelId("");
+    setSelectedAktif(true);
     setShowForm(true);
     setMessage("");
   }
@@ -148,7 +166,11 @@ export default function DataGuruPage() {
     setEmailError(
       initialEmail ? validateEmailByRole(initialEmail, "guru") || "" : ""
     );
-    setSelectedMapel(item.mataPelajaran || "");
+    const mapelName = item.mataPelajaran || "";
+    setSelectedMapel(mapelName);
+    const matchedDb = dbMapel.find((m) => m.namaMapel === mapelName);
+    setSelectedMapelId(matchedDb?._id || "");
+    setSelectedAktif(item.aktif);
     setShowForm(true);
     setMessage("");
   }
@@ -355,16 +377,30 @@ export default function DataGuruPage() {
             </div>
 
             <div className="form-group">
-              <label>NIP</label>
+              <label>Username (Untuk Login)</label>
 
               <input
                 type="text"
-                name="nip"
-                defaultValue={
-                  editingGuru?.nip || ""
+                name="username"
+                defaultValue={editingGuru?.username || ""}
+                placeholder="Masukkan username login guru"
+                required={!editingGuru || !editingGuru.username}
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Password (Untuk Login)</label>
+
+              <input
+                type="password"
+                name="password"
+                minLength={6}
+                placeholder={
+                  editingGuru?.username
+                    ? "Kosongkan jika tidak diubah (min. 6 karakter)"
+                    : "Minimal 6 karakter"
                 }
-                placeholder="Masukkan NIP"
-                required
+                required={!editingGuru || !editingGuru.username}
               />
             </div>
 
@@ -415,10 +451,21 @@ export default function DataGuruPage() {
             <div className="form-group">
               <label>Mata Pelajaran</label>
 
+              <input
+                type="hidden"
+                name="mataPelajaranId"
+                value={selectedMapelId}
+              />
+
               <select
                 name="mataPelajaran"
                 value={selectedMapel}
-                onChange={(e) => setSelectedMapel(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setSelectedMapel(val);
+                  const found = dbMapel.find((m) => m.namaMapel === val);
+                  setSelectedMapelId(found?._id || "");
+                }}
                 required
               >
                 <option value="">Pilih Mata Pelajaran</option>
@@ -434,6 +481,24 @@ export default function DataGuruPage() {
                     ))}
                   </optgroup>
                 ))}
+              </select>
+              <small className="field-hint-text">
+                Otomatis tersinkron ke akun login (Manajemen User) dan Mata Pelajaran.
+              </small>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="guru-aktif">Status Akun</label>
+              <select
+                id="guru-aktif"
+                name="aktif"
+                value={selectedAktif ? "true" : "false"}
+                onChange={(event) =>
+                  setSelectedAktif(event.target.value === "true")
+                }
+              >
+                <option value="true">Aktif (Bisa Login)</option>
+                <option value="false">Nonaktif (Tidak Bisa Login)</option>
               </select>
             </div>
 
@@ -470,7 +535,7 @@ export default function DataGuruPage() {
               <tr>
                 <th>No</th>
                 <th>Nama Guru</th>
-                <th>NIP</th>
+                <th>Username</th>
                 <th>Email</th>
                 <th>No. Telepon</th>
                 <th>Mata Pelajaran</th>
@@ -505,7 +570,7 @@ export default function DataGuruPage() {
 
                     <td>{item.nama}</td>
 
-                    <td>{item.nip}</td>
+                    <td>{item.username || "-"}</td>
 
                     <td>{item.email}</td>
 

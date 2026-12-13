@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
-import { getSession } from "../../../../lib/auth";
+import {
+  buildGuruOwnershipFilter,
+  getAuthenticatedGuruContext,
+} from "../../../../lib/guruAuth";
 import { connectDB } from "../../../../lib/mongodb";
 import Asesmen from "../../../../models/Asesmen";
 import HasilAsesmen from "../../../../models/HasilAsesmen";
@@ -11,9 +14,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const session = await getSession();
+    const guru = await getAuthenticatedGuruContext();
 
-    if (!session || session.role !== "guru") {
+    if (!guru) {
       return NextResponse.json(
         {
           success: false,
@@ -25,9 +28,11 @@ export async function GET() {
 
     await connectDB();
 
+    const ownershipFilter = buildGuruOwnershipFilter(guru);
+
     const [tugasIds, asesmenIds] = await Promise.all([
-      Tugas.find({ guru: session.nama }).distinct("_id"),
-      Asesmen.find({ guru: session.nama }).distinct("_id"),
+      Tugas.find(ownershipFilter).distinct("_id"),
+      Asesmen.find(ownershipFilter).distinct("_id"),
     ]);
     const [
       materi,
@@ -41,46 +46,51 @@ export async function GET() {
       mapelAsesmen,
       tugasBerjalanRows,
     ] = await Promise.all([
-        Materi.find({ guru: session.nama })
-          .sort({ createdAt: -1 })
-          .limit(10)
-          .select("judul mataPelajaran kelas tipe aktif createdAt")
-          .lean(),
-        Tugas.find({ guru: session.nama })
-          .sort({ createdAt: -1 })
-          .limit(10)
-          .select("judul mataPelajaran kelas tenggat aktif createdAt")
-          .lean(),
-        Asesmen.find({ guru: session.nama })
-          .sort({ createdAt: -1 })
-          .limit(10)
-          .select("judul mataPelajaran kelas soal aktif createdAt")
-          .lean(),
-        PengumpulanTugas.countDocuments({
-          tugasId: { $in: tugasIds.map((id) => id.toString()) },
-        }),
-        HasilAsesmen.countDocuments({
-          asesmenId: { $in: asesmenIds.map((id) => id.toString()) },
-        }),
-        Asesmen.aggregate<{ _id: null; total: number }>([
-          { $match: { guru: session.nama } },
-          {
-            $project: {
-              jumlah: { $size: { $ifNull: ["$soal", []] } },
-            },
+      Materi.find(ownershipFilter)
+        .sort({ createdAt: -1 })
+        .limit(10)
+        .select("judul mataPelajaran kelas tipe aktif createdAt")
+        .lean(),
+      Tugas.find(ownershipFilter)
+        .sort({ createdAt: -1 })
+        .limit(10)
+        .select("judul mataPelajaran kelas tenggat aktif createdAt")
+        .lean(),
+      Asesmen.find(ownershipFilter)
+        .sort({ createdAt: -1 })
+        .limit(10)
+        .select("judul mataPelajaran kelas soal aktif createdAt")
+        .lean(),
+      PengumpulanTugas.countDocuments({
+        tugasId: { $in: tugasIds.map((id) => id.toString()) },
+      }),
+      HasilAsesmen.countDocuments({
+        asesmenId: { $in: asesmenIds.map((id) => id.toString()) },
+      }),
+      Asesmen.aggregate<{ _id: null; total: number }>([
+        { $match: ownershipFilter },
+        {
+          $project: {
+            jumlah: { $size: { $ifNull: ["$soal", []] } },
           },
-          { $group: { _id: null, total: { $sum: "$jumlah" } } },
-        ]),
-        Materi.distinct("mataPelajaran", { guru: session.nama }),
-        Tugas.distinct("mataPelajaran", { guru: session.nama }),
-        Asesmen.distinct("mataPelajaran", { guru: session.nama }),
-        Tugas.find({ guru: session.nama, aktif: true })
-          .select("tenggat")
-          .lean(),
-      ]);
+        },
+        { $group: { _id: null, total: { $sum: "$jumlah" } } },
+      ]),
+      Materi.distinct("mataPelajaran", ownershipFilter),
+      Tugas.distinct("mataPelajaran", ownershipFilter),
+      Asesmen.distinct("mataPelajaran", ownershipFilter),
+      Tugas.find({ ...ownershipFilter, aktif: true })
+        .select("tenggat")
+        .lean(),
+    ]);
 
     const mapel = new Set(
-      [...mapelMateri, ...mapelTugas, ...mapelAsesmen]
+      [
+        ...(guru.mataPelajaran ? [guru.mataPelajaran] : []),
+        ...mapelMateri,
+        ...mapelTugas,
+        ...mapelAsesmen,
+      ]
         .map((item) => item.trim())
         .filter(Boolean)
     );
@@ -132,11 +142,12 @@ export async function GET() {
 
     return NextResponse.json({
       success: true,
-      nama: session.nama,
+      nama: guru.nama,
+      mataPelajaran: guru.mataPelajaran,
       ringkasan: {
-        totalMateri: await Materi.countDocuments({ guru: session.nama }),
-        totalTugas: await Tugas.countDocuments({ guru: session.nama }),
-        totalAsesmen: await Asesmen.countDocuments({ guru: session.nama }),
+        totalMateri: await Materi.countDocuments(ownershipFilter),
+        totalTugas: await Tugas.countDocuments(ownershipFilter),
+        totalAsesmen: await Asesmen.countDocuments(ownershipFilter),
         totalSoal,
         mataPelajaran: mapel.size,
         tugasBerjalan,

@@ -26,6 +26,7 @@ export interface ITugas {
   poin: number;
   /** Daftar soal isian (opsional) */
   soal: ISoalIsian[];
+  guruId?: string;
   guru: string;
   aktif: boolean;
   createdAt?: Date;
@@ -118,6 +119,12 @@ const TugasSchema = new Schema<ITugas>(
     soal: {
       type: [SoalIsianSchema],
       default: [],
+    },
+
+    guruId: {
+      type: String,
+      trim: true,
+      default: "",
     },
 
     guru: {

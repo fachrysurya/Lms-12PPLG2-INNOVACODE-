@@ -1,42 +1,44 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import bcrypt from "bcryptjs";
+import { getSession } from "../../../lib/auth";
 import {
   normalizeEmail,
   validateEmailByRole,
 } from "../../../lib/emailValidation";
+import {
+  removeSyncedUserByGuru,
+  revalidateAdminGuruPaths,
+  syncGuruProfileAndMapel,
+} from "../../../lib/guruSync";
 import { connectDB } from "../../../lib/mongodb";
 import Guru from "../../../models/Guru";
-
-type GuruData = {
-  nama: string;
-  nip: string;
-  email: string;
-  noTelepon: string;
-  mataPelajaran: string;
-};
+import User from "../../../models/User";
 
 export async function createGuru(formData: FormData) {
   try {
+    const session = await getSession();
+    if (!session || session.role !== "admin") {
+      return {
+        success: false,
+        message: "Akses ditolak. Hanya Admin yang dapat menambah data guru.",
+      };
+    }
+
     await connectDB();
 
-    const nama = String(
-      formData.get("nama") || ""
-    ).trim();
-
-    const nip = String(
-      formData.get("nip") || ""
-    ).trim();
-
+    const nama = String(formData.get("nama") || "").trim();
+    const username = String(formData.get("username") || "").trim();
+    const password = String(formData.get("password") || "");
     const email = normalizeEmail(String(formData.get("email") || ""));
-
-    const noTelepon = String(
-      formData.get("noTelepon") || ""
-    ).trim();
-
+    const noTelepon = String(formData.get("noTelepon") || "").trim();
     const mataPelajaran = String(
       formData.get("mataPelajaran") || ""
     ).trim();
+    const mataPelajaranId = String(
+      formData.get("mataPelajaranId") || ""
+    ).trim();
+    const aktif = formData.get("aktif") !== "false";
 
     const emailError = validateEmailByRole(email, "guru");
     if (emailError) {
@@ -48,46 +50,75 @@ export async function createGuru(formData: FormData) {
 
     if (
       !nama ||
-      !nip ||
+      !username ||
+      !password ||
       !noTelepon ||
       !mataPelajaran
     ) {
       return {
         success: false,
-        message: "Semua data wajib diisi.",
+        message:
+          "Nama, username, password, email, no. telepon, dan mata pelajaran wajib diisi.",
       };
     }
 
-    const existingNip = await Guru.findOne({ nip });
-    if (existingNip) {
+    if (password.length < 6) {
       return {
         success: false,
-        message: "NIP guru sudah digunakan.",
+        message: "Password minimal 6 karakter.",
       };
     }
 
-    const existingEmail = await Guru.findOne({ email });
-    if (existingEmail) {
+    const [existingGuruEmail, existingUser] = await Promise.all([
+      Guru.findOne({ email }),
+      User.findOne({ $or: [{ username }, { email }] }),
+    ]);
+
+    if (existingGuruEmail) {
       return {
         success: false,
-        message: "Email sudah digunakan oleh akun lain.",
+        message: "Email sudah digunakan oleh guru lain.",
       };
     }
 
-    await Guru.create({
+    if (existingUser) {
+      return {
+        success: false,
+        message:
+          existingUser.username === username
+            ? "Username sudah digunakan oleh akun lain."
+            : "Email sudah digunakan oleh akun lain.",
+      };
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const createdUser = await User.create({
       nama,
-      nip,
+      username,
+      password: hashedPassword,
+      email,
+      role: "guru",
+      mataPelajaran,
+      aktif,
+    });
+
+    await syncGuruProfileAndMapel({
+      userId: createdUser._id.toString(),
+      nama,
       email,
       noTelepon,
       mataPelajaran,
-      aktif: true,
+      mataPelajaranId,
+      aktif,
     });
 
-    revalidatePath("/admin/data-guru");
+    revalidateAdminGuruPaths();
 
     return {
       success: true,
-      message: "Data guru berhasil ditambahkan.",
+      message:
+        "Guru berhasil ditambahkan dan akun login serta mata pelajaran langsung tersinkron.",
     };
   } catch (error) {
     console.error("CREATE GURU ERROR:", error);
@@ -101,29 +132,30 @@ export async function createGuru(formData: FormData) {
 
 export async function updateGuru(formData: FormData) {
   try {
+    const session = await getSession();
+    if (!session || session.role !== "admin") {
+      return {
+        success: false,
+        message: "Akses ditolak. Hanya Admin yang dapat mengubah data guru.",
+      };
+    }
+
     await connectDB();
 
-    const id = String(
-      formData.get("id") || ""
-    );
-
-    const nama = String(
-      formData.get("nama") || ""
-    ).trim();
-
-    const nip = String(
-      formData.get("nip") || ""
-    ).trim();
-
+    const id = String(formData.get("id") || "");
+    const nama = String(formData.get("nama") || "").trim();
+    const username = String(formData.get("username") || "").trim();
+    const password = String(formData.get("password") || "");
     const email = normalizeEmail(String(formData.get("email") || ""));
-
-    const noTelepon = String(
-      formData.get("noTelepon") || ""
-    ).trim();
-
+    const noTelepon = String(formData.get("noTelepon") || "").trim();
     const mataPelajaran = String(
       formData.get("mataPelajaran") || ""
     ).trim();
+    const mataPelajaranId = String(
+      formData.get("mataPelajaranId") || ""
+    ).trim();
+    const hasAktif = formData.has("aktif");
+    const aktif = formData.get("aktif") !== "false";
 
     const emailError = validateEmailByRole(email, "guru");
     if (emailError) {
@@ -133,27 +165,25 @@ export async function updateGuru(formData: FormData) {
       };
     }
 
-    if (
-      !id ||
-      !nama ||
-      !nip ||
-      !noTelepon ||
-      !mataPelajaran
-    ) {
+    if (!id || !nama || !noTelepon || !mataPelajaran) {
       return {
         success: false,
         message: "Semua data wajib diisi.",
       };
     }
 
-    const existingNip = await Guru.findOne({
-      nip,
-      _id: { $ne: id },
-    });
-    if (existingNip) {
+    if (password && password.length < 6) {
       return {
         success: false,
-        message: "NIP guru sudah digunakan.",
+        message: "Password baru minimal 6 karakter.",
+      };
+    }
+
+    const existingGuru = await Guru.findById(id);
+    if (!existingGuru) {
+      return {
+        success: false,
+        message: "Data guru tidak ditemukan.",
       };
     }
 
@@ -168,35 +198,80 @@ export async function updateGuru(formData: FormData) {
       };
     }
 
-    const updateData: GuruData = {
+    let linkedUser = existingGuru.userId
+      ? await User.findById(existingGuru.userId)
+      : await User.findOne({ email: existingGuru.email, role: "guru" });
+
+    const nextAktif = hasAktif ? aktif : existingGuru.aktif;
+
+    if (linkedUser) {
+      const targetUsername = username || linkedUser.username;
+      const duplicateUser = await User.findOne({
+        $or: [{ username: targetUsername }, { email }],
+        _id: { $ne: linkedUser._id },
+      });
+      if (duplicateUser) {
+        return {
+          success: false,
+          message:
+            duplicateUser.username === targetUsername
+              ? "Username sudah digunakan oleh akun lain."
+              : "Email sudah digunakan oleh akun lain.",
+        };
+      }
+
+      linkedUser.nama = nama;
+      linkedUser.username = targetUsername;
+      linkedUser.email = email;
+      linkedUser.mataPelajaran = mataPelajaran;
+      linkedUser.aktif = nextAktif;
+      if (password) {
+        linkedUser.password = await bcrypt.hash(password, 10);
+      }
+      await linkedUser.save();
+    } else if (username && password) {
+      const duplicateUser = await User.findOne({
+        $or: [{ username }, { email }],
+      });
+      if (duplicateUser) {
+        return {
+          success: false,
+          message:
+            duplicateUser.username === username
+              ? "Username sudah digunakan oleh akun lain."
+              : "Email sudah digunakan oleh akun lain.",
+        };
+      }
+
+      linkedUser = await User.create({
+        nama,
+        username,
+        password: await bcrypt.hash(password, 10),
+        email,
+        role: "guru",
+        mataPelajaran,
+        aktif: nextAktif,
+      });
+    }
+
+    await syncGuruProfileAndMapel({
+      userId: linkedUser ? linkedUser._id.toString() : existingGuru.userId || "",
       nama,
-      nip,
       email,
       noTelepon,
       mataPelajaran,
-    };
+      mataPelajaranId,
+      aktif: nextAktif,
+      previousNama: existingGuru.nama,
+      previousEmail: existingGuru.email,
+    });
 
-    const updatedGuru =
-      await Guru.findByIdAndUpdate(
-        id,
-        updateData,
-        {
-          new: true,
-        }
-      );
-
-    if (!updatedGuru) {
-      return {
-        success: false,
-        message: "Data guru tidak ditemukan.",
-      };
-    }
-
-    revalidatePath("/admin/data-guru");
+    revalidateAdminGuruPaths();
 
     return {
       success: true,
-      message: "Data guru berhasil diperbarui.",
+      message:
+        "Data guru berhasil diperbarui dan disinkronkan ke Manajemen User & Mata Pelajaran.",
     };
   } catch (error) {
     console.error("UPDATE GURU ERROR:", error);
@@ -210,11 +285,17 @@ export async function updateGuru(formData: FormData) {
 
 export async function deleteGuru(formData: FormData) {
   try {
+    const session = await getSession();
+    if (!session || session.role !== "admin") {
+      return {
+        success: false,
+        message: "Akses ditolak. Hanya Admin yang dapat menghapus data guru.",
+      };
+    }
+
     await connectDB();
 
-    const id = String(
-      formData.get("id") || ""
-    );
+    const id = String(formData.get("id") || "");
 
     if (!id) {
       return {
@@ -223,8 +304,7 @@ export async function deleteGuru(formData: FormData) {
       };
     }
 
-    const deletedGuru =
-      await Guru.findByIdAndDelete(id);
+    const deletedGuru = await Guru.findByIdAndDelete(id);
 
     if (!deletedGuru) {
       return {
@@ -233,11 +313,12 @@ export async function deleteGuru(formData: FormData) {
       };
     }
 
-    revalidatePath("/admin/data-guru");
+    await removeSyncedUserByGuru(deletedGuru.userId, deletedGuru.email);
+    revalidateAdminGuruPaths();
 
     return {
       success: true,
-      message: "Data guru berhasil dihapus.",
+      message: "Data guru dan akun login terkait berhasil dihapus.",
     };
   } catch (error) {
     console.error("DELETE GURU ERROR:", error);

@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
-import { getSession } from "../../lib/auth";
-import { getCurrentUserFotoProfil } from "../actions/profile";
+import { getVerifiedLayoutUser } from "../actions/profile";
 import RoleLayout, { MenuItem } from "../components/RoleLayout";
 
 const SISWA_MENU: MenuItem[] = [
@@ -17,17 +16,11 @@ export default async function SiswaLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getSession();
+  const user = await getVerifiedLayoutUser("siswa");
 
-  if (!session) {
-    redirect("/login");
+  if (user.redirectTo) {
+    redirect(user.redirectTo);
   }
-
-  if (session.role !== "siswa") {
-    redirect(`/${session.role}/dashboard`);
-  }
-
-  const fotoProfil = await getCurrentUserFotoProfil();
 
   return (
     <RoleLayout
@@ -37,9 +30,9 @@ export default async function SiswaLayout({
       headerLabel="LEARNING MANAGEMENT SYSTEM"
       headerTitle="Dashboard Siswa"
       user={{
-        nama: session.nama,
+        nama: user.nama,
         roleLabel: "Siswa",
-        fotoProfil,
+        fotoProfil: user.fotoProfil,
       }}
       menuItems={SISWA_MENU}
     >

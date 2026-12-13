@@ -3,7 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { connectDB } from "../../../lib/mongodb";
 import Materi, { TipeMateri } from "../../../models/Materi";
-import { getSession } from "../../../lib/auth";
+import {
+  getAuthenticatedGuruContext,
+  isOwnedByGuru,
+} from "../../../lib/guruAuth";
 
 function bersihkan(value: FormDataEntryValue | null): string {
   return String(value || "").trim();
@@ -19,15 +22,20 @@ function validTipe(value: string): TipeMateri {
 
 export async function createMateri(formData: FormData) {
   try {
-    await connectDB();
+    const guru = await getAuthenticatedGuruContext();
+    if (!guru) {
+      return {
+        success: false,
+        message: "Akses ditolak. Hanya guru aktif yang dapat menambah materi.",
+      };
+    }
 
-    const session = await getSession();
+    await connectDB();
 
     const judul = bersihkan(formData.get("judul"));
     const deskripsi = bersihkan(formData.get("deskripsi"));
-    const mataPelajaran = bersihkan(
-      formData.get("mataPelajaran")
-    );
+    const submittedMapel = bersihkan(formData.get("mataPelajaran"));
+    const mataPelajaran = guru.mataPelajaran || submittedMapel;
     const kelas = bersihkan(formData.get("kelas"));
     const tipe = validTipe(bersihkan(formData.get("tipe")));
 
@@ -76,11 +84,13 @@ export async function createMateri(formData: FormData) {
       pdfNama: pdfNama || undefined,
       youtubeUrl: youtubeUrl || undefined,
       konten,
-      guru: session?.nama || "",
+      guruId: guru.id,
+      guru: guru.nama,
       aktif: true,
     });
 
     revalidatePath("/guru/materi");
+    revalidatePath("/siswa/materi");
 
     return {
       success: true,
@@ -98,15 +108,22 @@ export async function createMateri(formData: FormData) {
 
 export async function updateMateri(formData: FormData) {
   try {
+    const guru = await getAuthenticatedGuruContext();
+    if (!guru) {
+      return {
+        success: false,
+        message: "Akses ditolak. Hanya guru aktif yang dapat mengubah materi.",
+      };
+    }
+
     await connectDB();
 
     const id = bersihkan(formData.get("id"));
 
     const judul = bersihkan(formData.get("judul"));
     const deskripsi = bersihkan(formData.get("deskripsi"));
-    const mataPelajaran = bersihkan(
-      formData.get("mataPelajaran")
-    );
+    const submittedMapel = bersihkan(formData.get("mataPelajaran"));
+    const mataPelajaran = guru.mataPelajaran || submittedMapel;
     const kelas = bersihkan(formData.get("kelas"));
     const tipe = validTipe(bersihkan(formData.get("tipe")));
 
@@ -131,6 +148,24 @@ export async function updateMateri(formData: FormData) {
       };
     }
 
+    const existing = await Materi.findById(id)
+      .select("guruId guru mataPelajaran")
+      .lean();
+
+    if (!existing) {
+      return {
+        success: false,
+        message: "Materi tidak ditemukan.",
+      };
+    }
+
+    if (!isOwnedByGuru(existing, guru)) {
+      return {
+        success: false,
+        message: "Akses ditolak. Anda hanya dapat mengubah materi Anda sendiri.",
+      };
+    }
+
     const updateData: Record<string, unknown> = {
       judul,
       deskripsi,
@@ -139,6 +174,8 @@ export async function updateMateri(formData: FormData) {
       tipe,
       youtubeUrl: youtubeUrl || undefined,
       konten,
+      guruId: guru.id,
+      guru: guru.nama,
     };
 
     // Hanya timpa PDF bila ada file baru
@@ -147,20 +184,14 @@ export async function updateMateri(formData: FormData) {
       updateData.pdfNama = pdfNama || undefined;
     }
 
-    const updated = await Materi.findByIdAndUpdate(
+    await Materi.findByIdAndUpdate(
       id,
       updateData,
       { new: true }
     );
 
-    if (!updated) {
-      return {
-        success: false,
-        message: "Materi tidak ditemukan.",
-      };
-    }
-
     revalidatePath("/guru/materi");
+    revalidatePath("/siswa/materi");
 
     return {
       success: true,
@@ -178,6 +209,14 @@ export async function updateMateri(formData: FormData) {
 
 export async function deleteMateri(formData: FormData) {
   try {
+    const guru = await getAuthenticatedGuruContext();
+    if (!guru) {
+      return {
+        success: false,
+        message: "Akses ditolak. Hanya guru aktif yang dapat menghapus materi.",
+      };
+    }
+
     await connectDB();
 
     const id = bersihkan(formData.get("id"));
@@ -189,16 +228,28 @@ export async function deleteMateri(formData: FormData) {
       };
     }
 
-    const deleted = await Materi.findByIdAndDelete(id);
+    const existing = await Materi.findById(id)
+      .select("guruId guru mataPelajaran")
+      .lean();
 
-    if (!deleted) {
+    if (!existing) {
       return {
         success: false,
         message: "Materi tidak ditemukan.",
       };
     }
 
+    if (!isOwnedByGuru(existing, guru)) {
+      return {
+        success: false,
+        message: "Akses ditolak. Anda hanya dapat menghapus materi Anda sendiri.",
+      };
+    }
+
+    await Materi.findByIdAndDelete(id);
+
     revalidatePath("/guru/materi");
+    revalidatePath("/siswa/materi");
 
     return {
       success: true,

@@ -6,7 +6,9 @@ import { revalidatePath } from "next/cache";
 import { connectDB } from "../../lib/mongodb";
 import User from "../../models/User";
 import {
+  getDashboardByRole,
   getSession,
+  type Role,
   type SessionUser,
 } from "../../lib/auth";
 import {
@@ -87,6 +89,94 @@ export async function getProfile(): Promise<ProfileData | null> {
     console.error("GET PROFILE ERROR:", error);
 
     return dasar;
+  }
+}
+
+export type VerifiedLayoutUser = {
+  nama: string;
+  username: string;
+  role: Role;
+  fotoProfil: string;
+  mataPelajaran?: string;
+  redirectTo?: string;
+};
+
+/**
+ * Verifikasi sesi terhadap data user terbaru di MongoDB:
+ * - Jika belum login / akun dihapus / akun nonaktif -> redirectTo: "/login"
+ * - Jika role berubah dan tidak sesuai halaman -> redirectTo: dashboard role terbaru
+ */
+export async function getVerifiedLayoutUser(
+  expectedRole: Role
+): Promise<VerifiedLayoutUser> {
+  const session = await getSession();
+  if (!session) {
+    return {
+      nama: "",
+      username: "",
+      role: expectedRole,
+      fotoProfil: "",
+      redirectTo: "/login",
+    };
+  }
+
+  try {
+    await connectDB();
+
+    const user = session.id
+      ? await User.findById(session.id)
+          .select("nama username role aktif fotoProfil mataPelajaran")
+          .lean()
+      : await User.findOne({ username: session.username })
+          .select("nama username role aktif fotoProfil mataPelajaran")
+          .lean();
+
+    if (!user || !user.aktif) {
+      return {
+        nama: "",
+        username: "",
+        role: expectedRole,
+        fotoProfil: "",
+        redirectTo: "/login",
+      };
+    }
+
+    if (user.role !== expectedRole) {
+      return {
+        nama: user.nama,
+        username: user.username,
+        role: user.role,
+        fotoProfil: user.fotoProfil ?? "",
+        redirectTo: getDashboardByRole(user.role),
+      };
+    }
+
+    return {
+      nama: user.nama,
+      username: user.username,
+      role: user.role,
+      fotoProfil: user.fotoProfil ?? "",
+      mataPelajaran: user.mataPelajaran ?? "",
+    };
+  } catch (error) {
+    console.error("VERIFY LAYOUT USER ERROR:", error);
+
+    if (session.role !== expectedRole) {
+      return {
+        nama: session.nama,
+        username: session.username,
+        role: session.role,
+        fotoProfil: "",
+        redirectTo: getDashboardByRole(session.role),
+      };
+    }
+
+    return {
+      nama: session.nama,
+      username: session.username,
+      role: session.role,
+      fotoProfil: "",
+    };
   }
 }
 

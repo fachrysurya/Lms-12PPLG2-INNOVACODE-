@@ -79,6 +79,7 @@ export default function GuruTugasPage() {
   const [editing, setEditing] = useState<Tugas | null>(null);
   const [selectedKelas, setSelectedKelas] = useState("");
   const [selectedMapel, setSelectedMapel] = useState("");
+  const [guruMapel, setGuruMapel] = useState("");
 
   const [jenis, setJenis] = useState<JenisTugas>("teks");
   const [pdfData, setPdfData] = useState<{
@@ -119,6 +120,9 @@ export default function GuruTugasPage() {
 
       if (data.success) {
         setDaftar(data.tugas);
+        if (typeof data.guruMapel === "string") {
+          setGuruMapel(data.guruMapel);
+        }
       } else {
         setMessage(data.message || "Gagal mengambil data tugas.");
       }
@@ -199,7 +203,7 @@ export default function GuruTugasPage() {
   function bukaTambah() {
     setEditing(null);
     setSelectedKelas("");
-    setSelectedMapel("");
+    setSelectedMapel(guruMapel || "");
     setJenis("teks");
     setPdfData(null);
     setSoal([{ ...soalKosong }]);
@@ -336,7 +340,11 @@ export default function GuruTugasPage() {
       <div className="management-header">
         <div>
           <h1>Tugas</h1>
-          <p>Buat dan kelola tugas siswa.</p>
+          <p>
+            {guruMapel
+              ? `Buat dan kelola tugas mata pelajaran ${guruMapel}.`
+              : "Buat dan kelola tugas siswa."}
+          </p>
         </div>
 
         <button
@@ -465,7 +473,9 @@ export default function GuruTugasPage() {
                   value={selectedKelas}
                   onChange={(e) => {
                     setSelectedKelas(e.target.value);
-                    setSelectedMapel("");
+                    if (!guruMapel) {
+                      setSelectedMapel("");
+                    }
                   }}
                   required
                 >
@@ -490,19 +500,33 @@ export default function GuruTugasPage() {
 
             <div className="form-group">
               <label>Mata Pelajaran</label>
-              <select
-                name="mataPelajaran"
-                value={selectedMapel}
-                onChange={(e) => setSelectedMapel(e.target.value)}
-                required
-              >
-                <option value="">Pilih Mata Pelajaran</option>
-                {mapelOptions.map((namaMapel) => (
-                  <option key={namaMapel} value={namaMapel}>
-                    {namaMapel}
-                  </option>
-                ))}
-              </select>
+              {guruMapel ? (
+                <>
+                  <input
+                    type="text"
+                    name="mataPelajaran"
+                    value={guruMapel}
+                    readOnly
+                  />
+                  <small className="field-hint-text">
+                    Mata pelajaran otomatis mengikuti akun guru Anda.
+                  </small>
+                </>
+              ) : (
+                <select
+                  name="mataPelajaran"
+                  value={selectedMapel}
+                  onChange={(e) => setSelectedMapel(e.target.value)}
+                  required
+                >
+                  <option value="">Pilih Mata Pelajaran</option>
+                  {mapelOptions.map((namaMapel) => (
+                    <option key={namaMapel} value={namaMapel}>
+                      {namaMapel}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
 
             <div className="form-group">

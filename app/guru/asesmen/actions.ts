@@ -6,7 +6,10 @@ import Asesmen, {
   JenisAsesmen,
   ISoalAsesmen,
 } from "../../../models/Asesmen";
-import { getSession } from "../../../lib/auth";
+import {
+  getAuthenticatedGuruContext,
+  isOwnedByGuru,
+} from "../../../lib/guruAuth";
 
 function bersihkan(value: FormDataEntryValue | null): string {
   return String(value || "").trim();
@@ -75,15 +78,20 @@ function parseSoal(raw: string): ISoalAsesmen[] {
 
 export async function createAsesmen(formData: FormData) {
   try {
-    await connectDB();
+    const guru = await getAuthenticatedGuruContext();
+    if (!guru) {
+      return {
+        success: false,
+        message: "Akses ditolak. Hanya guru aktif yang dapat menambah asesmen.",
+      };
+    }
 
-    const session = await getSession();
+    await connectDB();
 
     const judul = bersihkan(formData.get("judul"));
     const deskripsi = bersihkan(formData.get("deskripsi"));
-    const mataPelajaran = bersihkan(
-      formData.get("mataPelajaran")
-    );
+    const submittedMapel = bersihkan(formData.get("mataPelajaran"));
+    const mataPelajaran = guru.mataPelajaran || submittedMapel;
     const kelas = bersihkan(formData.get("kelas"));
     const jenis = validJenis(bersihkan(formData.get("jenis")));
 
@@ -138,7 +146,8 @@ export async function createAsesmen(formData: FormData) {
       durasi: Number.isFinite(durasi) ? durasi : 60,
       poin: Number.isFinite(poin) && poin > 0 ? poin : totalBobot || 100,
       soal,
-      guru: session?.nama || "",
+      guruId: guru.id,
+      guru: guru.nama,
       aktif: true,
     });
 
@@ -161,15 +170,22 @@ export async function createAsesmen(formData: FormData) {
 
 export async function updateAsesmen(formData: FormData) {
   try {
+    const guru = await getAuthenticatedGuruContext();
+    if (!guru) {
+      return {
+        success: false,
+        message: "Akses ditolak. Hanya guru aktif yang dapat mengubah asesmen.",
+      };
+    }
+
     await connectDB();
 
     const id = bersihkan(formData.get("id"));
 
     const judul = bersihkan(formData.get("judul"));
     const deskripsi = bersihkan(formData.get("deskripsi"));
-    const mataPelajaran = bersihkan(
-      formData.get("mataPelajaran")
-    );
+    const submittedMapel = bersihkan(formData.get("mataPelajaran"));
+    const mataPelajaran = guru.mataPelajaran || submittedMapel;
     const kelas = bersihkan(formData.get("kelas"));
     const jenis = validJenis(bersihkan(formData.get("jenis")));
 
@@ -217,12 +233,30 @@ export async function updateAsesmen(formData: FormData) {
       }
     }
 
+    const existing = await Asesmen.findById(id)
+      .select("guruId guru mataPelajaran")
+      .lean();
+
+    if (!existing) {
+      return {
+        success: false,
+        message: "Asesmen tidak ditemukan.",
+      };
+    }
+
+    if (!isOwnedByGuru(existing, guru)) {
+      return {
+        success: false,
+        message: "Akses ditolak. Anda hanya dapat mengubah asesmen Anda sendiri.",
+      };
+    }
+
     const totalBobot = soal.reduce(
       (sum, item) => sum + (item.bobot && item.bobot > 0 ? item.bobot : 1),
       0
     );
 
-    const updated = await Asesmen.findByIdAndUpdate(
+    await Asesmen.findByIdAndUpdate(
       id,
       {
         judul,
@@ -233,18 +267,14 @@ export async function updateAsesmen(formData: FormData) {
         durasi: Number.isFinite(durasi) ? durasi : 60,
         poin: Number.isFinite(poin) && poin > 0 ? poin : totalBobot || 100,
         soal,
+        guruId: guru.id,
+        guru: guru.nama,
       },
       { new: true }
     );
 
-    if (!updated) {
-      return {
-        success: false,
-        message: "Asesmen tidak ditemukan.",
-      };
-    }
-
     revalidatePath("/guru/asesmen");
+    revalidatePath("/siswa/asesment");
 
     return {
       success: true,
@@ -262,6 +292,14 @@ export async function updateAsesmen(formData: FormData) {
 
 export async function deleteAsesmen(formData: FormData) {
   try {
+    const guru = await getAuthenticatedGuruContext();
+    if (!guru) {
+      return {
+        success: false,
+        message: "Akses ditolak. Hanya guru aktif yang dapat menghapus asesmen.",
+      };
+    }
+
     await connectDB();
 
     const id = bersihkan(formData.get("id"));
@@ -273,14 +311,25 @@ export async function deleteAsesmen(formData: FormData) {
       };
     }
 
-    const deleted = await Asesmen.findByIdAndDelete(id);
+    const existing = await Asesmen.findById(id)
+      .select("guruId guru mataPelajaran")
+      .lean();
 
-    if (!deleted) {
+    if (!existing) {
       return {
         success: false,
         message: "Asesmen tidak ditemukan.",
       };
     }
+
+    if (!isOwnedByGuru(existing, guru)) {
+      return {
+        success: false,
+        message: "Akses ditolak. Anda hanya dapat menghapus asesmen Anda sendiri.",
+      };
+    }
+
+    await Asesmen.findByIdAndDelete(id);
 
     revalidatePath("/guru/asesmen");
     revalidatePath("/siswa/asesment");
@@ -301,6 +350,14 @@ export async function deleteAsesmen(formData: FormData) {
 
 export async function appendSoalAsesmen(formData: FormData) {
   try {
+    const guru = await getAuthenticatedGuruContext();
+    if (!guru) {
+      return {
+        success: false,
+        message: "Akses ditolak. Hanya guru aktif yang dapat menambah soal.",
+      };
+    }
+
     await connectDB();
 
     const id = bersihkan(formData.get("id"));
@@ -326,6 +383,13 @@ export async function appendSoalAsesmen(formData: FormData) {
       return {
         success: false,
         message: "Asesmen tujuan tidak ditemukan.",
+      };
+    }
+
+    if (!isOwnedByGuru(existing, guru)) {
+      return {
+        success: false,
+        message: "Akses ditolak. Anda hanya dapat menambah soal ke asesmen Anda sendiri.",
       };
     }
 

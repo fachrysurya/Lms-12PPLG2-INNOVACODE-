@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import Icon from "../../components/Icon";
 import {
@@ -11,6 +11,7 @@ import {
 import {
   DAFTAR_JURUSAN,
   DAFTAR_TINGKAT,
+  MASTER_MATA_PELAJARAN,
   normalizeJurusan,
 } from "../../../lib/akademik";
 
@@ -35,6 +36,7 @@ type User = {
     | "kepala-sekolah";
   kelas?: string;
   jurusan?: string;
+  mataPelajaran?: string;
   aktif: boolean;
 };
 
@@ -44,6 +46,16 @@ type Kelas = {
   jurusan: string;
   tingkat: string;
   programKelas?: string;
+};
+
+type DbMapelOption = {
+  _id: string;
+  namaMapel: string;
+  kodeMapel?: string;
+  jurusan?: string;
+  programKelas?: string;
+  guruPengampu?: string;
+  aktif?: boolean;
 };
 
 const roleLabel: Record<User["role"], string> = {
@@ -57,6 +69,7 @@ const roleLabel: Record<User["role"], string> = {
 export default function ManajemenUserPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [kelasList, setKelasList] = useState<Kelas[]>([]);
+  const [dbMapelList, setDbMapelList] = useState<DbMapelOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [kelasLoading, setKelasLoading] = useState(true);
 
@@ -68,10 +81,42 @@ export default function ManajemenUserPage() {
   const [selectedJurusan, setSelectedJurusan] = useState("");
   const [selectedTingkat, setSelectedTingkat] = useState("");
   const [selectedKelasId, setSelectedKelasId] = useState("");
+  const [selectedMapel, setSelectedMapel] = useState("");
+  const [selectedMapelId, setSelectedMapelId] = useState("");
   const [emailValue, setEmailValue] = useState("");
   const [emailError, setEmailError] = useState("");
+  const [selectedAktif, setSelectedAktif] = useState(true);
 
   const [message, setMessage] = useState("");
+
+  const masterMapelOptions = useMemo(() => {
+    const dbNames = new Set(dbMapelList.map((m) => m.namaMapel));
+    const set = new Set<string>();
+    for (const item of MASTER_MATA_PELAJARAN) {
+      if (!dbNames.has(item.namaMapel)) {
+        set.add(item.namaMapel);
+      }
+    }
+    if (
+      selectedMapel &&
+      !dbNames.has(selectedMapel) &&
+      !set.has(selectedMapel)
+    ) {
+      set.add(selectedMapel);
+    }
+    return Array.from(set);
+  }, [dbMapelList, selectedMapel]);
+
+  const mapelSelectValue = useMemo(() => {
+    if (selectedMapelId) {
+      return `id:${selectedMapelId}`;
+    }
+    if (!selectedMapel) {
+      return "";
+    }
+    const matchedDb = dbMapelList.find((m) => m.namaMapel === selectedMapel);
+    return matchedDb ? `id:${matchedDb._id}` : `name:${selectedMapel}`;
+  }, [dbMapelList, selectedMapel, selectedMapelId]);
 
   const kelasTersedia = kelasList.filter(
     (item) =>
@@ -118,8 +163,25 @@ export default function ManajemenUserPage() {
     }
   }
 
+  async function loadMapel() {
+    try {
+      const response = await fetch("/api/admin/mata-pelajaran", {
+        cache: "no-store",
+      });
+      const data = await response.json();
+      if (data.success && Array.isArray(data.data)) {
+        const items = (data.data as DbMapelOption[]).filter(
+          (item) => item.aktif !== false && Boolean(item.namaMapel)
+        );
+        setDbMapelList(items);
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
   useEffect(() => {
-    void Promise.resolve().then(loadKelas).then(loadUsers);
+    void Promise.resolve().then(loadKelas).then(loadMapel).then(loadUsers);
   }, []);
 
   function openCreateForm() {
@@ -128,8 +190,11 @@ export default function ManajemenUserPage() {
     setSelectedJurusan("");
     setSelectedTingkat("");
     setSelectedKelasId("");
+    setSelectedMapel("");
+    setSelectedMapelId("");
     setEmailValue("");
     setEmailError("");
+    setSelectedAktif(true);
     setShowForm(true);
     setMessage("");
   }
@@ -146,11 +211,20 @@ export default function ManajemenUserPage() {
     );
     setSelectedTingkat(kelasUser?.tingkat || "");
     setSelectedKelasId(kelasUser?._id || "");
+    const userMapel = user.mataPelajaran || "";
+    setSelectedMapel(userMapel);
+    const matchedDb = dbMapelList.find(
+      (m) =>
+        m.namaMapel === userMapel &&
+        (!m.guruPengampu || m.guruPengampu === user.nama)
+    );
+    setSelectedMapelId(matchedDb?._id || "");
     const initialEmail = user.email || "";
     setEmailValue(initialEmail);
     setEmailError(
       initialEmail ? validateEmailByRole(initialEmail, user.role) || "" : ""
     );
+    setSelectedAktif(user.aktif);
     setShowForm(true);
     setMessage("");
   }
@@ -369,10 +443,11 @@ export default function ManajemenUserPage() {
               <input
                 type="password"
                 name="password"
+                minLength={6}
                 placeholder={
                   editingUser
-                    ? "Kosongkan jika tidak diubah"
-                    : "Masukkan password"
+                    ? "Kosongkan jika tidak diubah (min. 6 karakter)"
+                    : "Minimal 6 karakter"
                 }
                 required={!editingUser}
               />
@@ -458,6 +533,10 @@ export default function ManajemenUserPage() {
                     setSelectedTingkat("");
                     setSelectedKelasId("");
                   }
+                  if (role !== "guru") {
+                    setSelectedMapel("");
+                    setSelectedMapelId("");
+                  }
                 }}
                 required
               >
@@ -470,6 +549,94 @@ export default function ManajemenUserPage() {
                 <option value="kepala-sekolah">
                   Kepala Sekolah
                 </option>
+              </select>
+            </div>
+
+            {selectedRole === "guru" && (
+              <>
+                <div className="form-group">
+                  <label htmlFor="user-mapel">Mata Pelajaran</label>
+                  <input
+                    type="hidden"
+                    name="mataPelajaran"
+                    value={selectedMapel}
+                  />
+                  <input
+                    type="hidden"
+                    name="mataPelajaranId"
+                    value={selectedMapelId}
+                  />
+                  <select
+                    id="user-mapel"
+                    value={mapelSelectValue}
+                    onChange={(event) => {
+                      const val = event.target.value;
+                      if (val.startsWith("id:")) {
+                        const id = val.slice(3);
+                        const found = dbMapelList.find((m) => m._id === id);
+                        setSelectedMapelId(id);
+                        setSelectedMapel(found?.namaMapel || "");
+                      } else if (val.startsWith("name:")) {
+                        setSelectedMapelId("");
+                        setSelectedMapel(val.slice(5));
+                      } else {
+                        setSelectedMapelId("");
+                        setSelectedMapel("");
+                      }
+                    }}
+                    required
+                  >
+                    <option value="">Pilih Mata Pelajaran</option>
+                    {dbMapelList.length > 0 && (
+                      <optgroup label="Mata Pelajaran Terdaftar">
+                        {dbMapelList.map((item) => (
+                          <option key={item._id} value={`id:${item._id}`}>
+                            {item.namaMapel} — {item.jurusan || "Semua Jurusan"} (
+                            {item.programKelas || "Reguler & Plus"})
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    {masterMapelOptions.length > 0 && (
+                      <optgroup label="Katalog Mata Pelajaran Resmi">
+                        {masterMapelOptions.map((namaMapel) => (
+                          <option key={namaMapel} value={`name:${namaMapel}`}>
+                            {namaMapel}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                  </select>
+                  <small className="field-hint-text">
+                    Data guru dan mata pelajaran otomatis masuk ke menu Data Guru &amp; Mata Pelajaran.
+                  </small>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="user-telp-guru">No. Telepon (Opsional)</label>
+                  <input
+                    id="user-telp-guru"
+                    type="tel"
+                    name="noTelepon"
+                    placeholder="08xxxxxxxxxx (opsional)"
+                  />
+                </div>
+              </>
+            )}
+
+            <div className="form-group">
+              <label htmlFor="user-aktif">Status Akun</label>
+
+              <select
+                id="user-aktif"
+                name="aktif"
+                value={selectedAktif ? "true" : "false"}
+                onChange={(event) =>
+                  setSelectedAktif(event.target.value === "true")
+                }
+              >
+                <option value="true">Aktif (Bisa Login)</option>
+                <option value="false">Nonaktif (Tidak Bisa Login)</option>
               </select>
             </div>
 
@@ -591,6 +758,7 @@ export default function ManajemenUserPage() {
                 <th>NISN</th>
                 <th>NIP</th>
                 <th>Role</th>
+                <th>Mata Pelajaran</th>
                 <th>Jurusan</th>
                 <th>Kelas</th>
                 <th>Status</th>
@@ -602,7 +770,7 @@ export default function ManajemenUserPage() {
               {loading ? (
                 <tr>
                   <td
-                    colSpan={11}
+                    colSpan={12}
                     className="empty-table"
                   >
                     Memuat data...
@@ -611,7 +779,7 @@ export default function ManajemenUserPage() {
               ) : users.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={11}
+                    colSpan={12}
                     className="empty-table"
                   >
                     Belum ada data user.
@@ -638,6 +806,12 @@ export default function ManajemenUserPage() {
                       <span className="role-badge">
                         {roleLabel[user.role] || user.role || "-"}
                       </span>
+                    </td>
+
+                    <td>
+                      {user.role === "guru"
+                        ? user.mataPelajaran || "-"
+                        : "-"}
                     </td>
 
                     <td>{user.jurusan || "-"}</td>

@@ -38,6 +38,7 @@ type Asesmen = {
 
 export default function GuruAsesmenPage() {
   const [daftar, setDaftar] = useState<Asesmen[]>([]);
+  const [guruMapel, setGuruMapel] = useState("");
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
 
@@ -54,6 +55,9 @@ export default function GuruAsesmenPage() {
       const data = await res.json();
       if (data.success) {
         setDaftar(data.asesmen);
+        if (typeof data.guruMapel === "string") {
+          setGuruMapel(data.guruMapel);
+        }
       } else {
         setMessage(data.message || "Gagal mengambil data asesmen.");
       }
@@ -107,7 +111,11 @@ export default function GuruAsesmenPage() {
       <div className="management-header">
         <div>
           <h1>Asesmen</h1>
-          <p>Buat dan kelola ujian CBT dengan import file soal.</p>
+          <p>
+            {guruMapel
+              ? `Buat dan kelola ujian CBT mata pelajaran ${guruMapel} dengan import file soal.`
+              : "Buat dan kelola ujian CBT dengan import file soal."}
+          </p>
         </div>
 
         <div className="guru-header-actions">
@@ -181,6 +189,7 @@ export default function GuruAsesmenPage() {
 
       {showImport && (
         <ImportSoalPanel
+          guruMapel={guruMapel}
           existingAsesmen={daftar.map((item) => ({
             _id: item._id,
             judul: item.judul,

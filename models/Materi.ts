@@ -16,6 +16,7 @@ export interface IMateri {
   youtubeUrl?: string;
   /** Isi materi teks bebas */
   konten?: string;
+  guruId?: string;
   guru: string;
   aktif: boolean;
   createdAt?: Date;
@@ -71,6 +72,12 @@ const MateriSchema = new Schema<IMateri>(
 
     konten: {
       type: String,
+      default: "",
+    },
+
+    guruId: {
+      type: String,
+      trim: true,
       default: "",
     },
 

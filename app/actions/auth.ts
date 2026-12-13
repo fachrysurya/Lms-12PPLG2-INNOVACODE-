@@ -37,20 +37,26 @@ export async function loginAction(
   try {
     await connectDB();
 
-    const users = await User.find({
-      aktif: true,
+    const normalizedIdentifier = identifier.toLowerCase();
+
+    const candidates = await User.find({
       $or: [
-        { role: "admin", username: identifier },
-        { role: "guru", email: identifier.toLowerCase() },
-        { role: "kurikulum", email: identifier.toLowerCase() },
+        { username: identifier },
+        { email: normalizedIdentifier },
         { role: "siswa", nisn: identifier },
         { role: "kepala-sekolah", nip: identifier },
       ],
-    }).select("nama username password role");
+    }).select("nama username password role aktif");
 
-    const matchingUsers: typeof users = [];
+    if (candidates.length === 0) {
+      return {
+        error: "Akun tidak ditemukan. Periksa kembali identitas login Anda.",
+      };
+    }
 
-    for (const user of users) {
+    const matchingUsers: typeof candidates = [];
+
+    for (const user of candidates) {
       if (await bcrypt.compare(password, user.password)) {
         matchingUsers.push(user);
       }
@@ -63,6 +69,14 @@ export async function loginAction(
     }
 
     const user = matchingUsers[0];
+
+    if (!user.aktif) {
+      return {
+        error:
+          "Akun Anda sedang nonaktif. Silakan hubungi Admin untuk mengaktifkan akun.",
+      };
+    }
+
     authenticatedUser = {
       id: user._id.toString(),
       nama: user.nama,

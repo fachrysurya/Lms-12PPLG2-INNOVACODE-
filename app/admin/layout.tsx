@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
-import { getSession } from "../../lib/auth";
-import { getCurrentUserFotoProfil } from "../actions/profile";
+import { getVerifiedLayoutUser } from "../actions/profile";
 import RoleLayout, { MenuItem } from "../components/RoleLayout";
 
 const ADMIN_MENU: MenuItem[] = [
@@ -21,17 +20,11 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getSession();
+  const user = await getVerifiedLayoutUser("admin");
 
-  if (!session) {
-    redirect("/login");
+  if (user.redirectTo) {
+    redirect(user.redirectTo);
   }
-
-  if (session.role !== "admin") {
-    redirect(`/${session.role}/dashboard`);
-  }
-
-  const fotoProfil = await getCurrentUserFotoProfil();
 
   return (
     <RoleLayout
@@ -41,9 +34,9 @@ export default async function AdminLayout({
       headerLabel="ADMINISTRATOR"
       headerTitle="Dashboard"
       user={{
-        nama: session.nama,
+        nama: user.nama,
         roleLabel: "Administrator",
-        fotoProfil,
+        fotoProfil: user.fotoProfil,
       }}
       menuItems={ADMIN_MENU}
     >

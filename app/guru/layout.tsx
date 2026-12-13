@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
-import { getSession } from "../../lib/auth";
-import { getCurrentUserFotoProfil } from "../actions/profile";
+import { getVerifiedLayoutUser } from "../actions/profile";
 import RoleLayout, { MenuItem } from "../components/RoleLayout";
 
 const GURU_MENU: MenuItem[] = [
@@ -18,17 +17,18 @@ export default async function GuruLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getSession();
+  const user = await getVerifiedLayoutUser("guru");
 
-  if (!session) {
-    redirect("/login");
+  if (user.redirectTo) {
+    redirect(user.redirectTo);
   }
 
-  if (session.role !== "guru") {
-    redirect(`/${session.role}/dashboard`);
-  }
-
-  const fotoProfil = await getCurrentUserFotoProfil();
+  const roleLabel = user.mataPelajaran
+    ? `Guru · ${user.mataPelajaran}`
+    : "Guru";
+  const headerTitle = user.mataPelajaran
+    ? `Dashboard Guru — ${user.mataPelajaran}`
+    : "Dashboard Guru";
 
   return (
     <RoleLayout
@@ -36,11 +36,11 @@ export default async function GuruLayout({
       rolePrefix="guru"
       roleBadge="GURU"
       headerLabel="LEARNING MANAGEMENT SYSTEM"
-      headerTitle="Dashboard Guru"
+      headerTitle={headerTitle}
       user={{
-        nama: session.nama,
-        roleLabel: "Guru",
-        fotoProfil,
+        nama: user.nama,
+        roleLabel,
+        fotoProfil: user.fotoProfil,
       }}
       menuItems={GURU_MENU}
     >

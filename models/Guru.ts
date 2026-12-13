@@ -1,6 +1,7 @@
 import mongoose, { Model, Schema } from "mongoose";
 
 export interface IGuru {
+  userId?: string;
   nama: string;
   nip: string;
   email: string;
@@ -13,6 +14,12 @@ export interface IGuru {
 
 const GuruSchema = new Schema<IGuru>(
   {
+    userId: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
     nama: {
       type: String,
       required: true,
@@ -21,8 +28,8 @@ const GuruSchema = new Schema<IGuru>(
 
     nip: {
       type: String,
-      required: true,
       trim: true,
+      default: "-",
     },
 
     email: {
@@ -34,8 +41,8 @@ const GuruSchema = new Schema<IGuru>(
 
     noTelepon: {
       type: String,
-      required: true,
       trim: true,
+      default: "-",
     },
 
     mataPelajaran: {

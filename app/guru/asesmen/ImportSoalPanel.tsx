@@ -24,6 +24,7 @@ export type ExistingAsesmenSummary = {
 };
 
 type ImportSoalPanelProps = {
+  guruMapel?: string;
   existingAsesmen: ExistingAsesmenSummary[];
   onClose: () => void;
   onSuccess: (message: string) => Promise<void> | void;
@@ -75,6 +76,7 @@ function createEmptyManualSoal(index: number): ImportedSoalItem {
 }
 
 export default function ImportSoalPanel({
+  guruMapel = "",
   existingAsesmen,
   onClose,
   onSuccess,
@@ -104,7 +106,7 @@ export default function ImportSoalPanel({
   );
 
   const [judul, setJudul] = useState("");
-  const [mataPelajaran, setMataPelajaran] = useState("");
+  const [mataPelajaran, setMataPelajaran] = useState(guruMapel);
   const [kelas, setKelas] = useState("");
   const [deskripsi, setDeskripsi] = useState("");
   const [durasi, setDurasi] = useState(60);
@@ -423,7 +425,8 @@ export default function ImportSoalPanel({
     }
 
     if (saveMode === "baru") {
-      if (!judul.trim() || !mataPelajaran.trim() || !kelas.trim()) {
+      const effectiveMapel = guruMapel || mataPelajaran.trim();
+      if (!judul.trim() || !effectiveMapel || !kelas.trim()) {
         setErrorMsg(
           "Judul ujian, mata pelajaran, dan kelas wajib diisi untuk membuat ujian baru."
         );
@@ -457,7 +460,7 @@ export default function ImportSoalPanel({
         const totalPoin = payloadSoal.reduce((sum, s) => sum + s.bobot, 0);
 
         formData.set("judul", judul.trim());
-        formData.set("mataPelajaran", mataPelajaran.trim());
+        formData.set("mataPelajaran", guruMapel || mataPelajaran.trim());
         formData.set("kelas", kelas.trim());
         formData.set("deskripsi", deskripsi.trim());
         formData.set("durasi", String(durasi > 0 ? durasi : 60));
@@ -978,7 +981,9 @@ K>: B`}</pre>
                         value={kelas}
                         onChange={(e) => {
                           setKelas(e.target.value);
-                          setMataPelajaran("");
+                          if (!guruMapel) {
+                            setMataPelajaran("");
+                          }
                         }}
                       >
                         <option value="">Pilih Kelas</option>
@@ -1000,17 +1005,26 @@ K>: B`}</pre>
 
                   <div className="form-group">
                     <label>Mata Pelajaran *</label>
-                    <select
-                      value={mataPelajaran}
-                      onChange={(e) => setMataPelajaran(e.target.value)}
-                    >
-                      <option value="">Pilih Mata Pelajaran</option>
-                      {mapelOptions.map((namaMapel) => (
-                        <option key={namaMapel} value={namaMapel}>
-                          {namaMapel}
-                        </option>
-                      ))}
-                    </select>
+                    {guruMapel ? (
+                      <>
+                        <input type="text" value={guruMapel} readOnly />
+                        <small className="field-hint-text">
+                          Mata pelajaran otomatis mengikuti akun guru Anda.
+                        </small>
+                      </>
+                    ) : (
+                      <select
+                        value={mataPelajaran}
+                        onChange={(e) => setMataPelajaran(e.target.value)}
+                      >
+                        <option value="">Pilih Mata Pelajaran</option>
+                        {mapelOptions.map((namaMapel) => (
+                          <option key={namaMapel} value={namaMapel}>
+                            {namaMapel}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                   </div>
 
                   <div className="form-group">

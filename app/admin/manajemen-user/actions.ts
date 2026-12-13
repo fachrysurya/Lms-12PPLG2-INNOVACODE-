@@ -1,12 +1,17 @@
 "use server";
 
 import bcrypt from "bcryptjs";
-import { revalidatePath } from "next/cache";
+import { getSession } from "../../../lib/auth";
 import {
   normalizeEmail,
   validateEmailByRole,
 } from "../../../lib/emailValidation";
 import { findMatchingKelas } from "../../../lib/kelasLookup";
+import {
+  removeSyncedGuruByUser,
+  revalidateAdminGuruPaths,
+  syncGuruProfileAndMapel,
+} from "../../../lib/guruSync";
 import { connectDB } from "../../../lib/mongodb";
 import User from "../../../models/User";
 
@@ -90,6 +95,14 @@ async function findDuplicateLoginIdentifier(
 
 export async function createUser(formData: FormData) {
   try {
+    const session = await getSession();
+    if (!session || session.role !== "admin") {
+      return {
+        success: false,
+        message: "Akses ditolak. Hanya Admin yang dapat menambah user.",
+      };
+    }
+
     await connectDB();
 
     const nama = String(formData.get("nama") || "").trim();
@@ -101,11 +114,22 @@ export async function createUser(formData: FormData) {
     const jurusan = String(formData.get("jurusan") || "").trim();
     const tingkat = String(formData.get("tingkat") || "").trim();
     const kelasId = String(formData.get("kelasId") || "").trim();
+    const noTelepon = String(formData.get("noTelepon") || "").trim();
+    const mataPelajaran = String(formData.get("mataPelajaran") || "").trim();
+    const mataPelajaranId = String(formData.get("mataPelajaranId") || "").trim();
+    const aktif = formData.get("aktif") !== "false";
 
     if (!nama || !username || !password || !isUserRole(roleValue)) {
       return {
         success: false,
         message: "Nama, username, password, dan role wajib diisi.",
+      };
+    }
+
+    if (password.length < 6) {
+      return {
+        success: false,
+        message: "Password minimal 6 karakter.",
       };
     }
     const role = roleValue;
@@ -126,6 +150,13 @@ export async function createUser(formData: FormData) {
       return {
         success: false,
         message: "Pilih kelas yang sesuai dengan jurusan dan tingkat.",
+      };
+    }
+
+    if (role === "guru" && !mataPelajaran) {
+      return {
+        success: false,
+        message: "Pilih mata pelajaran yang diampu oleh guru.",
       };
     }
 
@@ -163,27 +194,43 @@ export async function createUser(formData: FormData) {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    await User.create({
+    const createdUser = await User.create({
       nama,
       username,
       password: hashedPassword,
       email,
       nisn: role === "siswa" ? nisn : undefined,
-      nip: role === "kepala-sekolah" ? nip : undefined,
+      nip: role === "kepala-sekolah" || (role === "guru" && nip) ? nip : undefined,
       role,
+      ...(role === "guru" && { mataPelajaran }),
       ...(kelas && {
         kelas: kelas.namaKelas,
         jurusan: kelas.jurusan,
       }),
-      aktif: true,
+      aktif,
     });
 
-    revalidatePath("/admin/manajemen-user");
-    revalidatePath("/admin/manajemen-kelas");
+    if (role === "guru") {
+      await syncGuruProfileAndMapel({
+        userId: createdUser._id.toString(),
+        nama,
+        email,
+        nip,
+        noTelepon,
+        mataPelajaran,
+        mataPelajaranId,
+        aktif,
+      });
+    }
+
+    revalidateAdminGuruPaths();
 
     return {
       success: true,
-      message: "User berhasil ditambahkan.",
+      message:
+        role === "guru"
+          ? "Akun guru berhasil ditambahkan dan disinkronkan ke Data Guru & Mata Pelajaran."
+          : "User berhasil ditambahkan.",
     };
   } catch (error) {
     console.error("CREATE USER ERROR:", error);
@@ -197,6 +244,14 @@ export async function createUser(formData: FormData) {
 
 export async function updateUser(formData: FormData) {
   try {
+    const session = await getSession();
+    if (!session || session.role !== "admin") {
+      return {
+        success: false,
+        message: "Akses ditolak. Hanya Admin yang dapat mengubah user.",
+      };
+    }
+
     await connectDB();
 
     const id = String(formData.get("id") || "");
@@ -209,6 +264,11 @@ export async function updateUser(formData: FormData) {
     const jurusan = String(formData.get("jurusan") || "").trim();
     const tingkat = String(formData.get("tingkat") || "").trim();
     const kelasId = String(formData.get("kelasId") || "").trim();
+    const noTelepon = String(formData.get("noTelepon") || "").trim();
+    const mataPelajaran = String(formData.get("mataPelajaran") || "").trim();
+    const mataPelajaranId = String(formData.get("mataPelajaranId") || "").trim();
+    const hasAktif = formData.has("aktif");
+    const aktif = formData.get("aktif") !== "false";
 
     if (!id || !nama || !username || !isUserRole(roleValue)) {
       return {
@@ -216,9 +276,16 @@ export async function updateUser(formData: FormData) {
         message: "ID, nama, username, dan role wajib diisi.",
       };
     }
+
+    if (password && password.length < 6) {
+      return {
+        success: false,
+        message: "Password baru minimal 6 karakter.",
+      };
+    }
     const role = roleValue;
 
-    const existingAccount = await User.findById(id).select("email");
+    const existingAccount = await User.findById(id).select("nama email role aktif");
     if (!existingAccount) {
       return {
         success: false,
@@ -244,6 +311,13 @@ export async function updateUser(formData: FormData) {
       return {
         success: false,
         message: "Pilih kelas yang sesuai dengan jurusan dan tingkat.",
+      };
+    }
+
+    if (role === "guru" && !mataPelajaran) {
+      return {
+        success: false,
+        message: "Pilih mata pelajaran yang diampu oleh guru.",
       };
     }
 
@@ -289,15 +363,19 @@ export async function updateUser(formData: FormData) {
       email: string;
       nisn?: string;
       nip?: string;
+      mataPelajaran?: string;
       role: UserRole;
       password?: string;
+      aktif?: boolean;
     } = {
       nama,
       username,
       email,
       role,
       ...(role === "siswa" && { nisn }),
-      ...(role === "kepala-sekolah" && { nip }),
+      ...((role === "kepala-sekolah" || (role === "guru" && nip)) && { nip }),
+      ...(role === "guru" && { mataPelajaran }),
+      ...(hasAktif && { aktif }),
     };
 
     if (password) {
@@ -310,8 +388,11 @@ export async function updateUser(formData: FormData) {
       unsetData.kelas = 1;
       unsetData.jurusan = 1;
     }
-    if (role !== "kepala-sekolah") {
+    if (role !== "kepala-sekolah" && !(role === "guru" && nip)) {
       unsetData.nip = 1;
+    }
+    if (role !== "guru") {
+      unsetData.mataPelajaran = 1;
     }
 
     const updateOperation = {
@@ -337,12 +418,34 @@ export async function updateUser(formData: FormData) {
       };
     }
 
-    revalidatePath("/admin/manajemen-user");
-    revalidatePath("/admin/manajemen-kelas");
+    if (role === "guru") {
+      await syncGuruProfileAndMapel({
+        userId: updatedUser._id.toString(),
+        nama,
+        email,
+        nip,
+        noTelepon,
+        mataPelajaran,
+        mataPelajaranId,
+        aktif: updatedUser.aktif,
+        previousNama: existingAccount.nama,
+        previousEmail: existingAccount.email,
+      });
+    } else if (existingAccount.role === "guru") {
+      await removeSyncedGuruByUser(
+        updatedUser._id.toString(),
+        existingAccount.email
+      );
+    }
+
+    revalidateAdminGuruPaths();
 
     return {
       success: true,
-      message: "User berhasil diperbarui.",
+      message:
+        role === "guru"
+          ? "Data guru berhasil diperbarui dan disinkronkan ke Data Guru & Mata Pelajaran."
+          : "User berhasil diperbarui.",
     };
   } catch (error) {
     console.error("UPDATE USER ERROR:", error);
@@ -356,6 +459,14 @@ export async function updateUser(formData: FormData) {
 
 export async function deleteUser(formData: FormData) {
   try {
+    const session = await getSession();
+    if (!session || session.role !== "admin") {
+      return {
+        success: false,
+        message: "Akses ditolak. Hanya Admin yang dapat menghapus user.",
+      };
+    }
+
     await connectDB();
 
     const id = String(formData.get("id") || "");
@@ -376,7 +487,14 @@ export async function deleteUser(formData: FormData) {
       };
     }
 
-    revalidatePath("/admin/manajemen-user");
+    if (deletedUser.role === "guru") {
+      await removeSyncedGuruByUser(
+        deletedUser._id.toString(),
+        deletedUser.email
+      );
+    }
+
+    revalidateAdminGuruPaths();
 
     return {
       success: true,

@@ -75,7 +75,7 @@ function LoginForm() {
                 id="identifier"
                 name="identifier"
                 type="text"
-                placeholder="Masukkan NISN, email, NIP, atau username"
+                placeholder="Masukkan username, email, NISN, atau NIP"
                 required
               />
             </div>

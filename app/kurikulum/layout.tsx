@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
-import { getSession } from "../../lib/auth";
-import { getCurrentUserFotoProfil } from "../actions/profile";
+import { getVerifiedLayoutUser } from "../actions/profile";
 import RoleLayout, { MenuItem } from "../components/RoleLayout";
 
 const KURIKULUM_MENU: MenuItem[] = [
@@ -26,17 +25,11 @@ export default async function KurikulumLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getSession();
+  const user = await getVerifiedLayoutUser("kurikulum");
 
-  if (!session) {
-    redirect("/login");
+  if (user.redirectTo) {
+    redirect(user.redirectTo);
   }
-
-  if (session.role !== "kurikulum") {
-    redirect(`/${session.role}/dashboard`);
-  }
-
-  const fotoProfil = await getCurrentUserFotoProfil();
 
   return (
     <RoleLayout
@@ -46,9 +39,9 @@ export default async function KurikulumLayout({
       headerLabel="LEARNING MANAGEMENT SYSTEM"
       headerTitle="Dashboard Kurikulum"
       user={{
-        nama: session.nama,
+        nama: user.nama,
         roleLabel: "Kurikulum",
-        fotoProfil,
+        fotoProfil: user.fotoProfil,
       }}
       menuItems={KURIKULUM_MENU}
     >
